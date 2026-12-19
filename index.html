@@ -228,7 +228,7 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%}
 @media(max-width:560px){.fbar span:first-child{display:none}}
 .fx{flex:none;width:38px;height:38px;min-height:38px;padding:0;border-radius:50%;font-size:22px;line-height:1}
 /* settings */
-#gear{position:absolute;top:10px;right:max(3vw,10px);z-index:3;width:46px;height:46px;min-height:46px;padding:0;border-radius:50%;background:#fff;color:#111;display:grid;place-items:center}
+#gear[hidden]{display:none}#gear{position:absolute;top:10px;right:max(3vw,10px);z-index:3;width:46px;height:46px;min-height:46px;padding:0;border-radius:50%;background:#fff;color:#111;display:grid;place-items:center}
 #gear svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .setg{display:grid;gap:6px;padding:12px 0;border-top:2px dashed var(--line)}.setg:first-of-type{border-top:0}
 .setg p{margin:0}
@@ -1317,6 +1317,7 @@ function power(){
 /* ---------- views ---------- */
 function render(){
  applyTheme();
+ $('gear').hidden=view!=='progress';
  if(A&&(!target||!A.items[target[0]]||!A.items[target[0]].sets[target[1]])){target=null;out:for(let i=0;i<A.items.length;i++)for(let j=0;j<A.items[i].sets.length;j++)if(!A.items[i].sets[j].done){target=[i,j];break out}if(target)selSet(target[0],target[1],false)}
  document.querySelectorAll('#nav a').forEach(a=>{a.classList.toggle('on',a.dataset.v===view);a.setAttribute('aria-current',a.dataset.v===view?'page':'false')});
  UNL=new Set(star().un.map(h=>h[0]));checkUnlock();UNL=new Set(star().un.map(h=>h[0]));paintArt();hud();
