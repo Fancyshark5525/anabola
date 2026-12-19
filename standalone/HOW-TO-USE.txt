@@ -1,0 +1,13 @@
+ANABOLA - standalone copy (no Claude needed)
+
+ON A LAPTOP
+  Unzip, then double-click index.html. It opens in your browser and works with no internet.
+
+ON A PHONE OR TABLET
+  Phones can't easily open a file like this, so put the folder on a free web host
+  (for example GitHub Pages or Netlify Drop), open the link once, then use
+  "Add to Home Screen". After that it works offline like a normal app.
+
+YOUR DATA
+  Everything is saved on the device you use. To move it to another device:
+  Progress tab > Your data > Back up, then on the other device > Restore from file.
