@@ -1235,10 +1235,10 @@ const badge=(h,s=64)=>!h?'':!UNL.has(h[0])?MYST(s):`<span class="badge" style="w
 
 /* bump FRESH to wipe everyone's progress once (pictures are kept) */
 const FRESH=2;
-function wipe(o){const keep={pics:o.pics||{},picAlt:o.picAlt||{},bar:o.bar,barId:o.barId,hotOff:o.hotOff,theme:o.theme||'light',snd:o.snd!==false,bgRand:!!o.bgRand,fOff:!!o.fOff};return Object.assign({bw:0,routines:[],plans:{A:{},B:{}},plan:'A',altWeeks:false},JSON.parse(JSON.stringify(keep)),{fresh:FRESH})}
+function wipe(o){const keep={plm:o.plm||{},plk:o.plk||{},pics:o.pics||{},picAlt:o.picAlt||{},bar:o.bar,barId:o.barId,hotOff:o.hotOff,theme:o.theme||'light',bgRand:!!o.bgRand,fOff:!!o.fOff};return Object.assign({bw:0,routines:[],plans:{A:{},B:{}},plan:'A',altWeeks:false},JSON.parse(JSON.stringify(keep)),{fresh:FRESH})}
 let UNL=new Set();
 let EX=[];
-let S=Object.assign({bw:0,bar:45,barId:'oly',routines:[],plans:{A:{},B:{}},plan:'A',altWeeks:false,theme:'light',snd:true,pics:{},fresh:FRESH},{"bar": 45, "barId": "oly", "hotOff": true, "picAlt": {"Ippo Makunouchi": 0}});
+let S=Object.assign({bw:0,bar:45,barId:'oly',routines:[],plans:{A:{},B:{}},plan:'A',altWeeks:false,theme:'light',pics:{},fresh:FRESH},{"bar": 45, "barId": "oly", "hotOff": true, "picAlt": {"Ippo Makunouchi": 0}});
 let W=[],A=null;
 let view='today',libCat='w',libMus='',libEq='',libQ='',libN=40,progEx=44,calc={w:135,r:20};
 let plates={45:0,35:0,25:0,10:0,5:0,2.5:0},target=null,kpT=null,kpV='',kpFresh=true,RB=null;
@@ -1271,7 +1271,7 @@ function paintNav(h){const r=document.documentElement.style;if(!h){['--navbg','-
 function paintArt(){const {h}=star(),u=h?picUrl(h):'',k=(h?h[0]:'')+'|'+u;if(k===paintArt.k)return;paintArt.k=k;paintNav(h);
  $('bgArt').innerHTML=h?COMIC.cover(h,{photo:u,fit:u?'xMidYMid meet':'xMidYMid slice'}):COMIC.blank('bg');
  $('hdrArt').innerHTML=h?COMIC.cover(h,{photo:u,fit:'xMaxYMid meet'}):COMIC.blank('bg');
- $('hdrSub').textContent=h?`Now starring ${h[0]}`:'Lift to unlock your first comic hero'}
+ $('hdrSub').textContent=h?`“${CATCH[h[0]]||h[5]}”`:'Lift to unlock your first comic hero'}
 /* Workout-page banner: the star talks, plus quick stats and the next-unlock meter */
 function hud(){const el=$('hud');document.body.classList.toggle('today',view==='today');if(view!=='today'){el.innerHTML='';return}
  const {h,un}=star(),R=power(),t=planToday(),r=routine(t.rid),wk=W.filter(w=>(parseD(today())-parseD(w.date))/864e5<7).length;
@@ -1289,25 +1289,10 @@ function checkUnlock(){const {un}=star(),top=un[un.length-1];if(!top||S.topU===t
  if(now>was&&!$('dlg').open){const n=now-was;S.bgHero='';RB=top;saveS();
   openD(`<div class="unl">${COMIC.cover(top,{photo:picUrl(top)})}</div><h2 class="unlh">New unlock!</h2>
   <p style="margin:0;text-align:center">You out-lift <b>${esc(top[0])}</b> from ${esc(top[1])} (${top[2]}× bodyweight).${n>1?` That's ${n} characters unlocked at once.`:''} Their comic cover is now your app background.</p>
-  <div class="row" style="justify-content:center"><button class="pri" data-act="close">Awesome</button><button data-act="say" data-h="${esc(top[0])}">🔊 Hear it again</button><button data-act="goRanks">See the ladder</button></div>`);cheer(top)}}
+  <div class="row" style="justify-content:center"><button class="pri" data-act="close">Awesome</button><button data-act="goRanks">See the ladder</button></div>`)}}
 const barOf=()=>BARS.find(b=>b[0]===S.barId)||BARS[0];
-/* unlock sound: a comic POW, then the character's catchphrase in a made-up voice (phone's text-to-speech) */
-const VOICE={"Shaggy Rogers":["Zoinks, Scoob! Like, you're strong, man!",1.5,1.1],"Rigby":["Ooooh! Dude, that's awesome!",1.7,1.2],"Tom":["Yeeeowww!",1.6,1],"Patrick Star":["Is mayonnaise an instrument?",.8,.85],"Ben Tennyson":["It's hero time!",1.3,1.1],
-"Peter Griffin":["Hehehehe. Freakin' sweet!",.9,1],"Hiccup":["Come on, bud, let's fly!",1.2,1.05],"Jack Sparrow":["Why is the rum always gone? Savvy?",.9,.9],"Mordecai":["Hm hm hm hm! Dude, yes!",1.1,1.1],"Bugs Bunny":["Eh, what's up, doc?",1.3,1],
-"Dash Parr":["Too fast for you!",1.6,1.4],"Sonic":["Gotta go fast!",1.3,1.3],"Scooby-Doo":["Ruh-roh! Scooby-Dooby-Doo!",.6,.9],"Buford":["Nerd!",.6,.9],"Muscle Man":["Whooo! You know who else lifts? My mom!",.9,1.1],
-"Michelangelo":["Cowabunga, dude!",1.3,1.1],"Perry the Platypus":["Grrrrrrrr.",.4,.8],"Robin":["Titans, go!",1.2,1.1],"Ippo Makunouchi":["Dempsey roll!",1.1,1.1],"Alex the Lion":["Roar! I'm the king of New York!",1,1],
-"Raphael":["Booyah! Raph is here!",.9,1.1],"Batman":["I'm Batman.",.4,.8],"Mamoru Takamura":["I'm the champ!",.7,1],"Inosuke Hashibira":["Pig assault! Charge!",1.1,1.25],"Larry the Lobster":["Who's ready to pump some iron?",.8,1],
-"Stoick the Vast":["For Berk!",.4,.85],"Shrek":["Ogres are like onions!",.6,.9],"Rico":["Kaboom!",.7,1],"Mater":["Dad-gum! Tow Mater at your service!",.8,1],"Skips":["Skips is here.",.5,.85],
-"Tai Lung":["I am the Dragon Warrior!",.6,.9],"Maki Zenin":["I'll smash them all.",1,1],"Yuji Itadori":["Black Flash!",1.1,1.1],"Aoi Todo":["What kind of women are you into?",.5,1],"Izuku Midoriya":["Detroit Smash!",1.2,1.1],
-"Satoru Gojo":["Don't worry. I'm the strongest.",1,.95],"Starfire":["Starbolt! Glorious!",1.5,1.05],"Spider-Man":["Your friendly neighborhood Spider-Man!",1.2,1.1],"All Might":["I am here! Plus Ultra!",.7,.95],"Sully":["Raaawr! Kitty!",.5,.9],
-"Gon Freecss":["Jajanken! Rock!",1.4,1.1],"Killua Zoldyck":["Godspeed!",1.2,1],"Stitch":["Ohana means family!",1.8,1]};
-let actx=null;
-function pow(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;actx=actx||new C();const c=actx;if(c.resume)c.resume();const t=c.currentTime;
- const n=c.createBuffer(1,Math.floor(c.sampleRate*.35),c.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3);
- const src=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();src.buffer=n;f.type='lowpass';f.frequency.value=1400;g.gain.value=.7;src.connect(f).connect(g).connect(c.destination);src.start(t);
- [523,659,784,1047].forEach((hz,k)=>{const o=c.createOscillator(),gg=c.createGain(),t0=t+.14+k*.1;o.type='square';o.frequency.value=hz;gg.gain.setValueAtTime(0,t0);gg.gain.linearRampToValueAtTime(.09,t0+.01);gg.gain.exponentialRampToValueAtTime(.001,t0+(k==3?.55:.18));o.connect(gg).connect(c.destination);o.start(t0);o.stop(t0+.6)})}catch{}}
-function say(h){try{if(!h||!('speechSynthesis' in window))return;const v=VOICE[h[0]]||[h[5],1,1],u=new SpeechSynthesisUtterance(v[0]);u.pitch=v[1];u.rate=v[2];u.lang='en-US';speechSynthesis.cancel();speechSynthesis.speak(u)}catch{}}
-function cheer(h){if(S.snd===false)return;pow();say(h)}
+/* each character's catchphrase, shown on the "Now starring" tag */
+const CATCH={"Shaggy Rogers": "Zoinks, Scoob! Like, you're strong, man!", "Rigby": "Ooooh! Dude, that's awesome!", "Tom": "Yeeeowww!", "Patrick Star": "Is mayonnaise an instrument?", "Ben Tennyson": "It's hero time!", "Peter Griffin": "Hehehehe. Freakin' sweet!", "Hiccup": "Come on, bud, let's fly!", "Jack Sparrow": "Why is the rum always gone? Savvy?", "Mordecai": "Hm hm hm hm! Dude, yes!", "Bugs Bunny": "Eh, what's up, doc?", "Dash Parr": "Too fast for you!", "Sonic": "Gotta go fast!", "Scooby-Doo": "Ruh-roh! Scooby-Dooby-Doo!", "Buford": "Nerd!", "Muscle Man": "Whooo! You know who else lifts? My mom!", "Michelangelo": "Cowabunga, dude!", "Perry the Platypus": "Grrrrrrrr.", "Robin": "Titans, go!", "Ippo Makunouchi": "Dempsey roll!", "Alex the Lion": "Roar! I'm the king of New York!", "Raphael": "Booyah! Raph is here!", "Batman": "I'm Batman.", "Mamoru Takamura": "I'm the champ!", "Inosuke Hashibira": "Pig assault! Charge!", "Larry the Lobster": "Who's ready to pump some iron?", "Stoick the Vast": "For Berk!", "Shrek": "Ogres are like onions!", "Rico": "Kaboom!", "Mater": "Dad-gum! Tow Mater at your service!", "Skips": "Skips is here.", "Tai Lung": "I am the Dragon Warrior!", "Maki Zenin": "I'll smash them all.", "Yuji Itadori": "Black Flash!", "Aoi Todo": "What kind of women are you into?", "Izuku Midoriya": "Detroit Smash!", "Satoru Gojo": "Don't worry. I'm the strongest.", "Starfire": "Starbolt! Glorious!", "Spider-Man": "Your friendly neighborhood Spider-Man!", "All Might": "I am here! Plus Ultra!", "Sully": "Raaawr! Kitty!", "Gon Freecss": "Jajanken! Rock!", "Killua Zoldyck": "Godspeed!", "Stitch": "Ohana means family!"};
 
 /* ---------- stats ---------- */
 function bestBy(){const m={};for(const w of W)for(const it of w.items)for(const s of it.sets){if(s.done===false)continue;const v=e1(s.w,s.r);if(v&&(!m[it.ex]||v>m[it.ex].e))m[it.ex]={e:v,w:+s.w,r:+s.r,d:w.date}}return m}
@@ -1456,7 +1441,7 @@ function vHeroes(){
  const rows=[...pool].reverse();let meAt=R?rows.findIndex(h=>h[2]<=R.r):-1;if(R&&meAt<0)meAt=rows.length;
  const me=R?`<div class="rung me" id="meRow"><svg class="badge" width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" fill="#e5322d"/><text x="32" y="41" text-anchor="middle" font-family="Bangers,Impact,sans-serif" font-size="24" style="fill:#fff">YOU</text></svg><div><b>You</b><div class="small mute">${esc(R.n)} est. max ${r5(R.e)} lb</div></div><div style="text-align:right"><b>${R.r.toFixed(2)}×</b></div></div>`:'';
  const lockedRung=h=>`<div class="rung lock ${h===next?'next':''}">${MYST(64)}<div><b>???</b><div class="small mute">${h===next?'Your next unlock · ':''}Mystery character. Beat ${h[2]}× to reveal.</div></div><div style="text-align:right"><b>${h[2]}×</b><div class="small mute">${S.bw?r5(h[2]*S.bw).toLocaleString()+' lb':''}</div></div></div>`;
- const rung=h=>!UNL.has(h[0])?lockedRung(h):`<div class="rung beat"><button class="pic" data-act="pic" data-h="${esc(h[0])}" aria-label="Change the picture of ${esc(h[0])}">${badge(h)}<span>Change</span></button><div><b>${esc(h[0])}</b><div class="small mute">${esc(h[1])} · unlocked</div>${h===cur?'<span class="bgnow">On your background</span>':`<button class="bgb" data-act="bgset" data-h="${esc(h[0])}">Use as background</button>`}<div class="row" style="gap:6px"><button class="bgb" data-act="say" data-h="${esc(h[0])}" aria-label="Play ${esc(h[0])}'s catchphrase">🔊 Catchphrase</button>${BUILTIN[h[0]]&&BUILTIN[h[0]].length>1&&!(S.pics&&S.pics[h[0]])?`<button class="bgb" data-act="altPic" data-h="${esc(h[0])}">Switch picture</button>`:''}</div></div><div style="text-align:right"><b>${h[2]}×</b><div class="small mute">${S.bw?r5(h[2]*S.bw).toLocaleString()+' lb':''}</div></div></div>`;
+ const rung=h=>!UNL.has(h[0])?lockedRung(h):`<div class="rung beat"><button class="pic" data-act="pic" data-h="${esc(h[0])}" aria-label="Change the picture of ${esc(h[0])}">${badge(h)}<span>Change</span></button><div><b>${esc(h[0])}</b><div class="small mute">${esc(h[1])} · unlocked</div>${h===cur?'<span class="bgnow">On your background</span>':`<button class="bgb" data-act="bgset" data-h="${esc(h[0])}">Use as background</button>`}<div class="row" style="gap:6px">${BUILTIN[h[0]]&&BUILTIN[h[0]].length>1&&!(S.pics&&S.pics[h[0]])?`<button class="bgb" data-act="altPic" data-h="${esc(h[0])}">Switch picture</button>`:''}</div></div><div style="text-align:right"><b>${h[2]}×</b><div class="small mute">${S.bw?r5(h[2]*S.bw).toLocaleString()+' lb':''}</div></div></div>`;
  return ` <div class="card" style="margin-bottom:16px"><h2 style="margin-bottom:12px">How character ranks work</h2>
  <ol class="how">
   <li><b>Enter your bodyweight.</b>${bwCard().replace('Your bodyweight','Weight')}</li>
@@ -1486,18 +1471,25 @@ function renderHot(){
 const total=()=>S.bar+2*PLATES.reduce((a,[p])=>a+p*plates[p],0);
 function fromWeight(w){let rest=Math.max(0,((+w||0)-S.bar)/2);for(const [p] of PLATES){plates[p]=Math.floor(rest/p+1e-9);rest-=plates[p]*p}}
 function setPl(o){for(const [p] of PLATES)plates[p]=+(o&&o[p])||0}
+/* plate memory: every set keeps its plates and bar; each exercise remembers the plates used at each weight */
+function useBar(id,w){const bb=BARS.find(x=>x[0]===id);if(!bb)return;S.barId=id;S.bar=w??bb[2]}
+function loadSetup(o){if(o.b)useBar(o.b,o.bw);setPl(o.p)}
+const memOf=ex=>{const m=S.plm&&S.plm[ex];return !m?null:m.p?m:{p:m}};
+function remember(ex,w){const o={p:{...plates},b:S.barId,bw:S.bar};S.plm=S.plm||{};S.plm[ex]=o;S.plk=S.plk||{};S.plk[ex+'|'+w]=o;saveS()}
+function applySet(ex,s){if(s.pl)loadSetup({p:s.pl,b:s.b,bw:s.bw});else{const k=S.plk&&S.plk[ex+'|'+s.w];if(k)loadSetup(k);else fromWeight(s.w)}}
+const keepPl=(s,o)=>{s.pl={...plates};s.b=S.barId;s.bw=S.bar;return s};
 const wTxt=w=>w===''||w==null?'—':String(w);
 function showW(i,j){const s=A.items[i].sets[j],el=$('w'+i+'_'+j);if(el)el.textContent=wTxt(s.w);upE(i,j)}
 function markT(){document.querySelectorAll('.wbox.on').forEach(x=>x.classList.remove('on'));const el=target&&$('w'+target[0]+'_'+target[1]);if(el)el.classList.add('on')}
 /* pick a set to load; an empty set remembers the plates from the set before it, or from last time on this exercise */
 function selSet(i,j,fill=true){target=[i,j];const it=A.items[i],s=it.sets[j];if(!s)return;
- if(s.w===''||s.w==null){const p=j>0?it.sets[j-1]:null,mem=S.plm&&S.plm[it.ex];
-  if(fill&&p&&p.w!==''&&p.w!=null){s.w=p.w;s.pl=p.pl?{...p.pl}:null;if(s.pl)setPl(s.pl);else fromWeight(s.w)}
-  else if(fill&&mem){setPl(mem);s.w=total();s.pl={...plates}}
+ if(s.w===''||s.w==null){const p=j>0?it.sets[j-1]:null,mem=memOf(it.ex);
+  if(fill&&p&&p.w!==''&&p.w!=null){s.w=p.w;applySet(it.ex,p);keepPl(s)}
+  else if(fill&&mem){loadSetup(mem);s.w=total();keepPl(s)}
   else setPl(null);
   if(fill){showW(i,j);saveA()}}
- else if(s.pl)setPl(s.pl);else fromWeight(s.w)}
-function pushTarget(){if(!target||!A)return;const [i,j]=target,it=A.items[i],s=it?.sets[j];if(!s)return;s.w=total();s.pl={...plates};S.plm=S.plm||{};S.plm[it.ex]={...plates};saveS();showW(i,j);saveA()}
+ else applySet(it.ex,s)}
+function pushTarget(){if(!target||!A)return;const [i,j]=target,it=A.items[i],s=it?.sets[j];if(!s)return;s.w=total();keepPl(s);remember(it.ex,s.w);showW(i,j);saveA()}
 /* number pad */
 function openKp(i,j){kpT=[i,j];const s=A.items[i].sets[j];kpV=s.w===''||s.w==null?'':String(s.w);kpFresh=true;$('kpT').textContent=`${exName(A.items[i].ex)} · set ${j+1}`;$('kpV').textContent=kpV||'0';$('kp').classList.add('open');document.body.classList.add('kpo');
  $('w'+i+'_'+j)?.scrollIntoView({block:'start',behavior:'smooth'});$('kp').querySelector('[data-k="ok"]').focus({preventScroll:true})}
@@ -1510,7 +1502,7 @@ function kpKey(k){if(!kpT||!A)return;const [i,j]=kpT,s=A.items[i]?.sets[j];if(!s
  else if(k==='c')kpV='';
  else{const v=Math.max(0,Math.round(((+kpV||0)+(+k))*10)/10);kpV=String(v)}
  kpFresh=false;$('kpV').textContent=kpV||'0';
- s.w=kpV===''||kpV==='.'?'':+kpV;s.pl=null;showW(i,j);target=[i,j];markT();fromWeight(s.w);renderHot();saveA()}
+ s.w=kpV===''||kpV==='.'?'':+kpV;s.pl=null;const mk=S.plk&&S.plk[A.items[i].ex+'|'+s.w];if(mk){loadSetup(mk);keepPl(s)}else fromWeight(s.w);showW(i,j);target=[i,j];markT();renderHot();saveA()}
 function upE(i,j){const s=A.items[i].sets[j],el=$('e'+i+'_'+j);if(el)el.textContent=s.w&&s.r?r5(e1(s.w,s.r)):'—'}
 function barDlg(){openD(`<div class="row" style="justify-content:space-between"><h2>Pick your bar</h2><button class="ghost" data-act="close">Close</button></div>
  <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr))">${BARS.map(b=>`<button class="barc ${b[0]===S.barId?'on':''}" data-act="bar" data-id="${b[0]}">${FIG.barPic(b[3])}<b>${esc(b[1])} · ${b[2]} lb</b><span class="small mute" style="font-weight:500">${esc(b[4])}</span></button>`).join('')}</div>
@@ -1520,8 +1512,7 @@ function barDlg(){openD(`<div class="row" style="justify-content:space-between">
 function settings(){const t=S.theme||'light',ch=(m,l)=>`<button class="chip ${t===m?'on':''}" data-act="theme" data-m="${m}" aria-pressed="${t===m}">${l}</button>`;
  openD(`<div class="row" style="justify-content:space-between"><h2>Settings</h2><button class="ghost" data-act="close">Close</button></div>
  <div class="setg"><h3>Look</h3><p class="small mute">Light keeps the app bright even when your phone is in dark mode.</p><div class="row">${ch('light','☀️ Light')}${ch('dark','🌙 Dark')}${ch('auto','📱 Match my phone')}</div></div>
- <div class="setg"><h3>Background</h3><p class="small mute">Random: each time you open Anabola, one of the characters you've unlocked becomes the background.</p><div class="row"><button class="chip ${S.bgRand?'on':''}" data-act="bgrand" aria-pressed="${!!S.bgRand}">🔀 Random background: ${S.bgRand?'On':'Off'}</button>${S.bgRand?'<button class="chip" data-act="shuffle">Shuffle now</button>':''}</div></div>
- <div class="setg"><h3>Unlock sounds</h3><p class="small mute">A comic POW and the character's catchphrase when you unlock someone. Turn your ringer on to hear it.</p><div class="row"><button class="chip ${S.snd!==false?'on':''}" data-act="snd" aria-pressed="${S.snd!==false}">🔊 Sounds: ${S.snd!==false?'On':'Off'}</button><button class="chip" data-act="sndtest">Test sound</button></div></div>`)}
+ <div class="setg"><h3>Background</h3><p class="small mute">Random: each time you open Anabola, one of the characters you've unlocked becomes the background.</p><div class="row"><button class="chip ${S.bgRand?'on':''}" data-act="bgrand" aria-pressed="${!!S.bgRand}">🔀 Random background: ${S.bgRand?'On':'Off'}</button>${S.bgRand?'<button class="chip" data-act="shuffle">Shuffle now</button>':''}</div></div>`)}
 function openD(html){$('dlgIn').innerHTML=html;FIG.mount($('dlgIn'));const d=$('dlg');if(!d.open)d.showModal()}
 function info(i){const e=EX[i];openD(`<div class="row" style="justify-content:space-between"><h2>${esc(e[0])}</h2><button class="ghost" data-act="close">Close</button></div>
  <div class="duo" style="grid-template-columns:repeat(${FIG.views(e[8]).length+1},minmax(0,1fr))">${FIG.views(e[8]).map(v=>fig(i,'',v)).join('')}${mm(i)}</div>
@@ -1596,9 +1587,11 @@ function importReport(done,fail){
  <div class="row"><button class="pri" data-act="assignPics">Save these</button></div>`:''}`)}
 
 /* ---------- actions ---------- */
-function startFrom(r){A={id:uid(),name:r?r.name:'Workout',start:Date.now(),items:r?r.items.map(it=>({ex:it.ex,sets:Array.from({length:+it.sets||3},()=>({w:lastW(it.ex),r:+it.reps||10,done:false}))})):[]};saveA();go('today')}
+function lastSets(ex){const s=[...W].sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:(b.start||0)-(a.start||0));for(const w of s)for(const it of w.items)if(it.ex==ex&&it.sets.length)return it.sets;return []}
+const fromLast=(l,r)=>({w:l?l.w:'',r,pl:l&&l.pl?{...l.pl}:null,b:l&&l.b,bw:l&&l.bw,done:false});
+function startFrom(r){A={id:uid(),name:r?r.name:'Workout',start:Date.now(),items:r?r.items.map(it=>{const L=lastSets(it.ex);return {ex:it.ex,sets:Array.from({length:+it.sets||3},(_,j)=>fromLast(L[j]||L[L.length-1],+it.reps||10))}}):[]};target=null;saveA();go('today')}
 function lastW(ex){const s=[...W].sort((a,b)=>a.date<b.date?1:-1);for(const w of s)for(const it of w.items)if(it.ex==ex&&it.sets.length)return it.sets[it.sets.length-1].w;return ''}
-function addToA(ex){if(!A)A={id:uid(),name:'Workout',start:Date.now(),items:[]};A.items.push({ex,sets:[{w:lastW(ex),r:10,done:false}]});saveA()}
+function addToA(ex){if(!A)A={id:uid(),name:'Workout',start:Date.now(),items:[]};const L=lastSets(ex);A.items.push({ex,sets:[fromLast(L[0],L[0]?+L[0].r||10:10)]});saveA()}
 function sample(){
  const mk=(ex,base,reps)=>({ex,base,reps});
  S.routines=[{id:'push',name:'Push day',hero:'All Might',items:[{ex:44,sets:4,reps:8},{ex:781,sets:3,reps:8},{ex:838,sets:3,reps:12},{ex:575,sets:3,reps:20}]},
@@ -1627,7 +1620,7 @@ document.addEventListener('click',e=>{
  case 'peq':PK.eq=b.dataset.m;pickN=24;pickRender();break;
  case 'pcat':PK.cat=b.dataset.k;PK.mus='';PK.eq='';pickN=24;if(pickQ){pickQ='';$('pickQ').value=''}pickRender();break;
  case 'rmEx':A.items.splice(I,1);target=null;closeKp();saveA();render();break;
- case 'addSet':{const s=A.items[I].sets,l=s[s.length-1]||{w:'',r:10};s.push({w:l.w,r:l.r,pl:l.pl?{...l.pl}:null,done:false});target=[I,s.length-1];selSet(I,s.length-1);saveA();render();break}
+ case 'addSet':{const s=A.items[I].sets,l=s[s.length-1]||{w:'',r:10};s.push({w:l.w,r:l.r,pl:l.pl?{...l.pl}:null,b:l.b,bw:l.bw,done:false});target=[I,s.length-1];selSet(I,s.length-1);saveA();render();break}
  case 'rmSet':closeKp();A.items[I].sets.pop();saveA();render();break;
  case 'wsel':if(target&&target[0]===I&&target[1]===J)openKp(I,J);else{closeKp();selSet(I,J);markT();renderHot()}break;
  case 'rnudge':{const s=A.items[I].sets[J];s.r=Math.max(0,(+s.r||0)+(+b.dataset.d));$('p'+I+'_'+J).value=s.r;upE(I,J);saveA();break}
@@ -1639,11 +1632,8 @@ document.addEventListener('click',e=>{
  case 'theme':S.theme=b.dataset.m;saveS();applyTheme();settings();break;
  case 'bgrand':S.bgRand=!S.bgRand;if(S.bgRand)RB=null;saveS();paintArt.k='';render();if($('dlg').open)settings();break;
  case 'shuffle':shuffleBg();paintArt.k='';render();break;
- case 'snd':S.snd=S.snd===false;saveS();settings();break;
- case 'sndtest':pow();if('speechSynthesis' in window){try{const u=new SpeechSynthesisUtterance('New unlock!');speechSynthesis.cancel();speechSynthesis.speak(u)}catch{}}break;
- case 'say':{const h=hero(b.dataset.h);if(h&&UNL.has(h[0])){pow();say(h)}break}
  case 'done':{const s=A.items[I].sets[J];s.done=!s.done;b.classList.toggle('on',s.done);$('r'+I+'_'+J).classList.toggle('ok',s.done);if(s.done&&A.items[I].sets[J+1]&&!A.items[I].sets[J+1].done){closeKp();selSet(I,J+1);markT();renderHot()}saveA();break}
- case 'finish':{const items=A.items.map(it=>({ex:it.ex,sets:it.sets.filter(s=>s.w!==''||s.r).map(s=>({w:+s.w||0,r:+s.r||0,done:true}))})).filter(it=>it.sets.length);
+ case 'finish':{const items=A.items.map(it=>({ex:it.ex,sets:it.sets.filter(s=>s.w!==''||s.r).map(s=>Object.assign({w:+s.w||0,r:+s.r||0,done:true},s.pl?{pl:s.pl,b:s.b,bw:s.bw}:{}))})).filter(it=>it.sets.length);
   if(items.length){const w={id:A.id,name:A.name,date:today(),start:A.start,items};W.push(w);saveW(w)}A=null;target=null;closeKp();saveA();go('progress');break}
  case 'cancel':openD(`<h3>Discard this workout?</h3><p>Sets you logged in it won't be saved.</p><div class="row"><button class="red" data-act="cancelY">Discard</button><button data-act="close">Keep going</button></div>`);break;
  case 'cancelY':A=null;target=null;closeKp();saveA();$('dlg').close();render();break;
