@@ -481,7 +481,7 @@ function deco(d,s,ph,view){
   case 'kpad':{const k=s.l2[0];o+=r((k[0]-5).toFixed(1),(k[1]-7).toFixed(1),10,3.5)+ln(`M${k[0].toFixed(1)} ${(k[1]-7).toFixed(1)}V${(k[1]-12).toFixed(1)}`,'eqw');break}
   case 'thpad':{const m=lp(s.H,s.l2[0],.75);o+=r((m[0]-5).toFixed(1),(m[1]-7).toFixed(1),10,3.5);break}
   case 'roller':{const k=s.l2[0],f=s.l2[1],rp=lp(k,f,.86),pv=v==='hip'?s.H:k;o+=ln(`M${pt(pv)}L${pt(rp)}`,'eqw')+`<circle cx="${pv[0].toFixed(1)}" cy="${pv[1].toFixed(1)}" r="2.6" class="eqo"/><circle cx="${rp[0].toFixed(1)}" cy="${rp[1].toFixed(1)}" r="3.4" class="eqf"/>`;break}
-  case 'spad':{const b=s.b,c=[s.S[0]-b.fw[0]*1.5+b.up[0]*2.5,s.S[1]-b.fw[1]*1.5+b.up[1]*2.5];o+=(v==='up'?ln(`M${pt(c)}V-12`,'eqw'):ln(`M${pt(c)}L${pt([c[0]-b.fw[0]*4,c[1]-b.fw[1]*4])}L${pt([s.H[0]-b.fw[0]*4,s.H[1]-b.fw[1]*4])}`,'eqw'))+`<circle cx="${c[0].toFixed(1)}" cy="${c[1].toFixed(1)}" r="3.6" class="eqf"/>`;break}
+  case 'spad':{const b=s.b,c=[s.S[0]-b.fw[0]*1.5+b.up[0]*2.5,s.S[1]-b.fw[1]*1.5+b.up[1]*2.5];o+=(v==='up'?ln(`M${pt(c)}V-12`,'eqw'):ln(`M${pt([c[0]-b.fw[0]*4,c[1]-b.fw[1]*4])}L${pt([s.H[0]-b.fw[0]*4,s.H[1]-b.fw[1]*4])}`,'padr'))+`<circle cx="${c[0].toFixed(1)}" cy="${c[1].toFixed(1)}" r="3.6" class="eqf"/>`;break}
   case 'tpad':{const b=s.b,c=[s.S[0]-b.fw[0]*4.5-b.up[0]*3,s.S[1]-b.fw[1]*4.5-b.up[1]*3];o+=ln(`M${pt(c)}L${pt(v)}`,'eqw')+`<circle cx="${c[0].toFixed(1)}" cy="${c[1].toFixed(1)}" r="3.6" class="eqf"/><circle cx="${v[0]}" cy="${v[1]}" r="2.4" class="eqo"/>`;break}
   case 'hpad':{const c=[s.H[0]+1,s.H[1]-5];o+=ln(`M${pt(c)}L${pt(v)}`,'eqw')+`<circle cx="${c[0].toFixed(1)}" cy="${c[1].toFixed(1)}" r="3.6" class="eqf"/><circle cx="${v[0]}" cy="${v[1]}" r="2.4" class="eqo"/>`;break}
   case 'vpad':o+=r(v[0]-2,v[1],4.5,v[2])+ln(`M${v[0]} ${v[1]+v[2]}V74`,'eqw');break;
@@ -499,6 +499,7 @@ function deco(d,s,ph,view){
   case 'latF':{const q=s.o;o+=[[q.le,-3,[40,28]],[q.re,3,[60,28]]].map(([e,dx,pv])=>{const c=[e[0]+dx,e[1]];return ln(`M${pv[0]} ${pv[1]}L${pt(c)}`,'eqw')+`<circle cx="${c[0].toFixed(1)}" cy="${c[1].toFixed(1)}" r="3.4" class="eqf"/>`}).join('');break}
   case 'kpadsF':{const q=s.o,dx=v==='out'?4:-4;o+=[[q.lk,-dx],[q.rk,dx]].map(([k,d])=>`<circle cx="${(k[0]+d).toFixed(1)}" cy="${k[1].toFixed(1)}" r="3.2" class="eqf"/>`).join('');break}
   case 'flr':break;
+  case 'rail':o+=ln(`M${v[0]} ${v[1]}L${v[2]} ${v[3]}`,'eqw')+ln(`M${v[2]-3} 74H${v[2]+6}`,'eqw');break;
   case 'ringsF':o+=[v[0],v[1]].map(x=>ln(`M${x} -12V${v[2]-3}`)+`<circle cx="${x}" cy="${v[2]}" r="3.2" class="ring"/>`).join('');break;
   case 'foam':o+=`<circle cx="${v[0]}" cy="${v[1]}" r="5" class="foamc"/><circle cx="${v[0]}" cy="${v[1]}" r="1.6" class="hub"/>`;break;
   }
@@ -628,7 +629,8 @@ const S={
  calf:{fr:[st({ha:[2,6],ft:[52,74],toe:[58,74]}),{H:[50,40],T:0,ha:[2,6],ft:[52,70],toe:[58,74]}],dur:1400},
  seatcalf:{fr:[{H:[44,58],T:0,ha:[40,40],ft:[60,74],toe:[66,74]},{H:[44,58],T:0,ha:[40,40],ft:[60,69],toe:[66,74]}],dur:1400,deco:{seat:[34,52,62]},hold:'bb'},
  legpress:{fr:[{H:[38,58],T:-52,hd:[44,58],ft:[56,42]},{H:[38,58],T:-52,hd:[44,58],ft:[64,32]}],dur:2400,deco:{seat:[22,46,62,[-10,14]],lpsled:1},hold:'none'},
- hack:{fr:[{H:[46,46],T:-14,hd:[44,20],ft:[56,74]},{H:[38,62],T:-20,hd:[33,37],ft:[56,74]}],dur:2600,deco:{ibench:[[40,70],[30,10]],spad:'back',plat:[48,75,68,71]},hold:'none'},
+ hack:{fr:[{H:[46,48],T:-30,hd:'chest',ft:[64,69]},{H:[53,60],T:-30,hd:'chest',ft:[64,69]}],dur:2600,deco:{rail:[14,4,56,76],spad:'back',plat:[57,73,72,64]},hold:'none'},
+ bbhack:{fr:[{H:[50,44],T:0,hd:[45,44],ft:[53,74]},{H:[42,58],T:18,hd:[46,58],ft:[54,74]}],dur:2600,hold:'bb',behind:1},
  legcurl:{fr:[{H:[52,47],T:90,hd:[78,54],ft:[24,48]},{H:[52,47],T:90,hd:[78,54],ft:[42,27]}],dur:2000,deco:{bench:[26,82,52],roller:1,stack:4},hold:'none'},
  legext:{fr:[{H:[44,52],T:-6,hd:[48,56],fa:[90,0]},{H:[44,52],T:-6,hd:[48,56],fa:[90,90]}],dur:2000,deco:{seat:[30,56,56,[2,24]],roller:1,stack:80},hold:'none'},
  jump:{fr:[st({ha:[3,8]}),{H:[43,58],T:34,ha:[-60,-50],ft:[51,74]},{H:[50,28],T:0,ha:[170,170],ft:[51,58]},{H:[44,56],T:28,ha:[40,60],ft:[51,74]}],dur:1800,seq:1,hold:'none'},
@@ -753,8 +755,8 @@ const REG={};
 /* machine-specific poses (seats, pads, levers, weight stacks) */
 const SEAT=(x)=>[x-8,x+12,62,[2,30]];
 Object.assign(S,{
- mChest:{fr:[{H:[40,58],T:-10,hd:[47,36],ft:[60,74]},{H:[40,58],T:-10,hd:[58,35],ft:[60,74]}],dur:2200,deco:{seat:SEAT(40),lever:[64,-8]},hold:'none'},
- mIncline:{fr:[{H:[40,58],T:-12,hd:[46,33],ft:[60,74]},{H:[40,58],T:-12,hd:[50,13],ft:[60,74]}],dur:2200,deco:{seat:SEAT(40),lever:[78,40]},hold:'none'},
+ mChest:{fr:[{H:[40,58],T:-10,hd:[47,36],ft:[60,74]},{H:[40,58],T:-10,hd:[61,36],ft:[60,74]}],dur:2200,deco:{seat:SEAT(40),lever:[70,-8]},hold:'none'},
+ mIncline:{fr:[{H:[40,58],T:-12,hd:[46,34],ft:[60,74]},{H:[40,58],T:-12,hd:[55,16],ft:[60,74]}],dur:2200,deco:{seat:SEAT(40),lever:[78,40]},hold:'none'},
  mShoulder:{fr:[{H:[42,58],T:0,hd:[49,30],ft:[62,74]},{H:[42,58],T:0,hd:[46,9],ft:[62,74]}],dur:2200,deco:{seat:SEAT(42),lever:[80,44]},hold:'none'},
  mRow:{fr:[{H:[40,58],T:12,hd:[64,37],ft:[62,74]},{H:[40,58],T:4,hd:[47,44],ft:[62,74]}],dur:2200,deco:{seat:[30,52,62],vpad:[56,24,20],lever:[86,-6]},hold:'none'},
  mHighRow:{fr:[{H:[40,58],T:6,hd:[58,15],ft:[62,74]},{H:[40,58],T:0,hd:[47,32],ft:[62,74]}],dur:2200,deco:{seat:[30,52,62],kpad:1,lever:[82,-8]},hold:'none'},
@@ -771,7 +773,7 @@ Object.assign(S,{
  mAssistDip:{fr:[{H:[50,38],T:4,hd:[53,36],fa:[8,-80]},{H:[50,49],T:16,hd:[53,36],fa:[8,-80]}],dur:2000,deco:{bars:[38,66,36],kneeplat:1},hold:'none'},
  mSeatCurl:{fr:[{H:[42,56],T:-10,hd:[50,52],fa:[88,92]},{H:[42,56],T:-10,hd:[50,52],fa:[88,-12]}],dur:2200,deco:{seat:[30,52,60,[2,28]],thpad:1,roller:1,stack:84},hold:'none'},
  mStandCurl:{fr:[{H:[46,46],T:16,hd:[64,30],ft:[48,74],ft2:[48,74]},{H:[46,46],T:16,hd:[64,30],fa:[8,-105],ft2:[48,74]}],dur:2000,deco:{vpad:[67,26,16],roller:1},hold:'none'},
- mCalfStand:{fr:[{H:[50,46],T:0,hd:[54,22],ft:[50,72],toe:[56,70]},{H:[50,40],T:0,hd:[54,16],ft:[52,66],toe:[57,70]}],dur:1400,deco:{box:[52,70,14],spad:'up'},hold:'none'},
+ mCalfStand:{fr:[{H:[50,43],T:0,hd:[54,19],ft:[50,72],toe:[56,70]},{H:[50,37],T:0,hd:[54,13],ft:[52,66],toe:[57,70]}],dur:1400,deco:{box:[52,70,14],spad:'up'},hold:'none'},
  mSeatCalf:{fr:[{H:[44,58],T:0,ha:[40,40],ft:[60,74],toe:[66,74]},{H:[44,58],T:0,ha:[40,40],ft:[60,69],toe:[66,74]}],dur:1400,deco:{seat:[34,52,62],kpad:1,lever:[86,40]},hold:'none'},
  mHipThrust:{fr:[{H:[52,72],T:-50,hd:[56,68],ft:[74,74]},{H:[58,57.5],T:-91,hd:[62,54],ft:[74,74]}],dur:2200,deco:{bench:[8,34,58],hpad:[90,66]},hold:'none'},
  mGluteKick:{fr:[{H:[44,48],T:44,hd:[64,40],ft:[44,74],ft2:[45,74]},{H:[44,48],T:44,hd:[64,40],fa:[-88,-92],ft2:[45,74]}],dur:2000,deco:{vpad:[66,38,6],roller:'hip'},hold:'none'},
@@ -818,9 +820,9 @@ function drawSide(def,ph,eq){
  if(def.ob===1){const h=st.l0[1],sp=(h[0]*2.2)%360;ob+=`<circle cx="${h[0].toFixed(1)}" cy="69.5" r="4.5" class="kbc"/><path d="M${P(h[0]-3.6*Math.cos(sp*D2R),69.5-3.6*Math.sin(sp*D2R))}L${P(h[0]+3.6*Math.cos(sp*D2R),69.5+3.6*Math.sin(sp*D2R))}" class="spk"/><circle cx="${h[0].toFixed(1)}" cy="69.5" r="1.5" class="hub"/>`}
  return `<path d="M-30 74H130" class="gr"/>`+deco(def.deco,st,ph,'side')+
   `<path d="${limb(st.l3,st.H)}L${pt(st.toe2)}" class="far"/><path d="${limb(st.l1,st.S)}" class="far"/>`+
-  `<path d="M${pt(st.H)}L${pt(lp(st.S,st.Hd,.35))}" class="tor"/><circle cx="${st.Hd[0].toFixed(1)}" cy="${st.Hd[1].toFixed(1)}" r="${L.head}" class="hd"/>`+
+  (def.behind?heldSide(hk,st.l0[1],st.l0[0],def.an):'')+`<path d="M${pt(st.H)}L${pt(lp(st.S,st.Hd,.35))}" class="tor"/><circle cx="${st.Hd[0].toFixed(1)}" cy="${st.Hd[1].toFixed(1)}" r="${L.head}" class="hd"/>`+
   `<path d="${limb(st.l2,st.H)}L${pt(st.toe1)}" class="near"/><path d="${limb(st.l0,st.S)}" class="near"/>`+
-  heldSide(hk,st.l0[1],st.l0[0],def.an)+ob;
+  (def.behind?'':heldSide(hk,st.l0[1],st.l0[0],def.an))+ob;
 }
 function drawFront(def,ph,eq){
  const [f0,f1,s]=frameAt(def,ph),o=solveFront(fillF(f0),fillF(f1),s);
@@ -876,7 +878,7 @@ const NAMED={"Hanging Bar Good Morning":"goodmorning","Cable Iron Cross":"fly","
  'Lateral Raise - With Bands':'latraise','Side Lateral Raise':'latraise','Seated Side Lateral Raise':'latraise','Thigh Abductor':'abduct','Thigh Adductor':'adduct','Butterfly':'fly','Front Squat (Clean Grip)':'front','Front Barbell Squat':'front','Goblet Squat':'goblet','Zercher Squats':'goblet','Overhead Squat':'snatchbal',
  "Farmer's Walk":'farmer','Yoke Walk':'yoke','Tire Flip':'tire','Atlas Stones':'atlas','Atlas Stone Trainer':'atlas','Barbell Hip Thrust':'hipthrust','Hip Lift with Band':'bridge','Face Pull':'facepull','Pallof Press':'pallof','Pallof Press with Rotation':'pallof','Straight-Arm Pulldown':'sapull','Rope Straight-Arm Pulldown':'sapull',
  'Power Clean':'clean','Hang Clean':'clean','Clean and Jerk':'clean','Power Snatch':'snatch','Hang Snatch':'snatch','Snatch':'snatch','Heaving Snatch Balance':'snatchbal','Snatch Balance':'snatchbal','Split Jerk':'jerk','Push Press':'pushpress','Kettlebell Thruster':'thruster',"Child's Pose":'child',"World's Greatest Stretch":'worlds','Cat Stretch':'catcow',
- 'Kneeling Hip Flexor':'hipflexor','Calf Stretch Hands Against Wall':'calfwall','Calf Stretch Elbows Against Wall':'calfwall','Leg Press':'legpress','Hack Squat':'hack','Barbell Hack Squat':'hack','Hyperextensions (Back Extensions)':'hyper','Superman':'superman','Ab Roller':'abroll','Cable Crunch':'cablecrunch',
+ 'Kneeling Hip Flexor':'hipflexor','Calf Stretch Hands Against Wall':'calfwall','Calf Stretch Elbows Against Wall':'calfwall','Leg Press':'legpress','Hack Squat':'hack','Barbell Hack Squat':'bbhack','Hyperextensions (Back Extensions)':'hyper','Superman':'superman','Ab Roller':'abroll','Cable Crunch':'cablecrunch',
  'Lying Leg Curls':'legcurl','Seated Leg Curl':'legcurl','Leg Extensions':'legext','Seated Calf Raise':'seatcalf','Barbell Seated Calf Raise':'seatcalf','Bent Over Barbell Row':'row','Pendlay Row':'pendlay','Seated Cable Rows':'seatrow','Wide-Grip Lat Pulldown':'pulldown','Close-Grip Front Lat Pulldown':'pulldown',
  'Rocky Pull-Ups/Pulldowns':'pullup','Muscle Up':'muscleup','Upright Barbell Row':'upright','Upright Cable Row':'upright','Barbell Shrug':'shrug','Dumbbell Shrug':'shrug','Reverse Flyes':'rearfly','Seated Bent-Over Rear Delt Raise':'rearfly','Bent Over Dumbbell Rear Delt Raise With Head On Bench':'rearfly'};
 function classify(e){
