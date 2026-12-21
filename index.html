@@ -219,6 +219,21 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%}
 /* number pad */
 #kp{position:fixed;left:0;right:0;bottom:0;z-index:45;background:var(--card);border-top:4px solid var(--edge);box-shadow:0 -8px 24px rgba(0,0,0,.3);padding:10px max(3vw,12px) calc(12px + env(safe-area-inset-bottom,0px));display:none}
 #kp.open{display:block}
+.hx{display:grid;gap:10px;border:2.5px solid var(--edge);border-radius:8px;padding:12px;background:var(--bg)}
+.calh{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;text-align:center}.calh button{min-height:40px;padding:0;font-size:22px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.cal>*{min-height:44px;border-radius:6px;display:grid;place-items:center;font-size:14px;align-content:center;padding:2px 0}
+.cal .dn{min-height:0;font-size:12px;font-weight:700;color:var(--mute)}
+.cal span.td{outline:2px dashed var(--mute);outline-offset:-3px}
+.cal button{background:var(--yel);color:#111;border:2px solid var(--edge);box-shadow:none;gap:0;line-height:1.1}
+.cal button b{font-size:13px}.cal button i{font-style:normal;font-size:11px;font-weight:700}
+.cal button.pr{background:var(--red);color:#fff}.cal button.sel{outline:3px solid var(--blue);outline-offset:1px}
+.hxday{border-top:2px dashed var(--line);padding-top:8px}
+.chip{background:var(--card);border:2px solid var(--edge);border-radius:14px;padding:2px 10px;font-size:14px}
+.chg{font-weight:700;font-size:14px}.chg.up{color:var(--grn)}.chg.dn{color:var(--red)}
+.hxall summary{cursor:pointer;font-weight:700;min-height:32px}
+.hxlist{display:grid;gap:4px;max-height:260px;overflow:auto;margin-top:6px}
+.hxlist button{display:grid;grid-template-columns:1fr auto 80px 22px;gap:8px;text-align:left;min-height:40px;padding:4px 8px;font-size:14px}
 .rmin{flex:none;align-self:flex-start;width:40px;min-height:40px;padding:0;font-size:24px;line-height:1;font-weight:700}.rmini{padding-block:10px}.two:has(.rmini){align-items:start}
 .step.tm{grid-template-columns:36px minmax(64px,1fr) 36px}.step.tm input{text-align:center}.rctl .step.tm{width:140px}
 .tgo{white-space:nowrap;padding:0 12px}
@@ -1576,7 +1591,30 @@ function settings(){const t=S.theme||'light',ch=(m,l)=>`<button class="chip ${t=
  <div class="setg"><h3>Look</h3><p class="small mute">Light keeps the app bright even when your phone is in dark mode.</p><div class="row">${ch('light','☀️ Light')}${ch('dark','🌙 Dark')}${ch('auto','📱 Match my phone')}</div></div>
  <div class="setg"><h3>Background</h3><p class="small mute">Random: each time you open Anabola, one of the characters you've unlocked becomes the background.</p><div class="row"><button class="chip ${S.bgRand?'on':''}" data-act="bgrand" aria-pressed="${!!S.bgRand}">🔀 Random background: ${S.bgRand?'On':'Off'}</button>${S.bgRand?'<button class="chip" data-act="shuffle">Shuffle now</button>':''}</div></div>`)}
 function openD(html){$('dlgIn').innerHTML=html;FIG.mount($('dlgIn'));const d=$('dlg');if(!d.open)d.showModal()}
+/* exercise history: every day you did it, on a calendar and in a list */
+let HX=null;
+function exDays(ex){const m={};for(const w of W)for(const it of w.items)if(it.ex==ex){const ss=it.sets.filter(s=>s.done!==false&&(+s.t||+s.w||+s.r));if(ss.length)(m[w.date]=m[w.date]||[]).push(...ss)}
+ const T=timed(ex);return Object.keys(m).sort().reverse().map(d=>{const ss=m[d];return {d,ss,top:T?Math.max(...ss.map(s=>+s.t||0)):Math.max(...ss.map(s=>+s.w||0)),e:T?0:Math.max(...ss.map(s=>e1(s.w,s.r)))}})}
+const topTxt=(ex,v)=>timed(ex)?fmtT(v):v+' lb';
+const setTxt=(ex,s)=>timed(ex)?fmtT(s.t):(+s.w?s.w+' × '+s.r:s.r+' reps');
+const dLong=d=>parseD(d).toLocaleDateString([],{weekday:'short',month:'short',day:'numeric',year:'numeric'});
+function hxOpen(ex){const D=exDays(ex),d0=D.length?parseD(D[0].d):new Date();HX={ex,D,y:d0.getFullYear(),m:d0.getMonth(),sel:D.length?D[0].d:null};return `<section id="hx" class="hx">${hxHTML()}</section>`}
+function hxHTML(){const {ex,D,y,m,sel}=HX,T=timed(ex);
+ if(!D.length)return `<h3>Your history</h3><p class="small mute" style="margin:0">You haven't logged ${T?'a time':'a set'} of this yet. Once you do, every day you did it shows up here on a calendar.</p>`;
+ const by=Object.fromEntries(D.map(x=>[x.d,x])),first=new Date(y,m,1),pad=(first.getDay()+6)%7,days=new Date(y,m+1,0).getDate(),td=today();
+ const best=Math.max(...D.map(x=>x.top));
+ let cells='';for(let k=0;k<pad;k++)cells+='<span></span>';
+ for(let n=1;n<=days;n++){const d=ymd(new Date(y,m,n)),x=by[d];cells+=x?`<button class="on${d===sel?' sel':''}${x.top===best?' pr':''}" data-act="hxd" data-d="${d}" aria-label="${dLong(d)}: best ${topTxt(ex,x.top)}"><b>${n}</b><i>${T?fmtT(x.top):x.top}</i></button>`:`<span class="${d===td?'td':''}">${n}</span>`}
+ const x=sel&&by[sel],k=x?D.indexOf(x):-1,prev=k>=0?D[k+1]:null,dv=x&&prev?x.top-prev.top:0;
+ return `<div class="row" style="justify-content:space-between"><h3 style="margin:0">Your history</h3><span class="small mute">${D.length} day${D.length===1?'':'s'} · best ${topTxt(ex,best)}</span></div>
+ <div class="calh"><button class="ghost" data-act="hxm" data-d="-1" aria-label="Previous month">‹</button><b>${first.toLocaleDateString([],{month:'long',year:'numeric'})}</b><button class="ghost" data-act="hxm" data-d="1" aria-label="Next month">›</button></div>
+ <div class="cal">${['M','T','W','T','F','S','S'].map(c=>`<span class="dn">${c}</span>`).join('')}${cells}</div>
+ ${x?`<div class="hxday"><div class="row" style="justify-content:space-between"><b>${dLong(sel)}</b>${prev?`<span class="chg ${dv>0?'up':dv<0?'dn':''}">${dv>0?'▲':dv<0?'▼':'='} ${dv?topTxt(ex,Math.abs(dv)):'same'} vs ${parseD(prev.d).toLocaleDateString([],{month:'short',day:'numeric'})}</span>`:'<span class="small mute">First time</span>'}</div>
+  <div class="row" style="gap:6px;margin-top:6px">${x.ss.map((s,j)=>`<span class="chip">Set ${j+1}: <b>${setTxt(ex,s)}</b></span>`).join('')}</div>${T?'':`<div class="small mute" style="margin-top:6px">Best set ≈ ${r5(x.e)} lb 1RM</div>`}</div>`:'<p class="small mute" style="margin:0">Tap a highlighted day to see its sets.</p>'}
+ <details class="hxall"><summary>All ${D.length} day${D.length===1?'':'s'}</summary><div class="hxlist">${D.map((r,j)=>{const p=D[j+1],v=p?r.top-p.top:0;return `<button class="ghost" data-act="hxd" data-d="${r.d}"><span>${parseD(r.d).toLocaleDateString([],{month:'short',day:'numeric',year:'2-digit'})}</span><span>${r.ss.length} set${r.ss.length===1?'':'s'}</span><b>${topTxt(ex,r.top)}</b><span class="chg ${v>0?'up':v<0?'dn':''}">${p?(v>0?'▲':v<0?'▼':'='):''}</span></button>`}).join('')}</div></details>`}
+function hxDraw(){const el=$('hx');if(el&&HX){const open=el.querySelector('details')?.open;el.innerHTML=hxHTML();if(open)el.querySelector('details').open=true}}
 function info(i){const e=EX[i];openD(`<div class="row" style="justify-content:space-between"><h2>${esc(e[0])}</h2><button class="ghost" data-act="close">Close</button></div>
+ ${hxOpen(i)}
  <div class="duo" style="grid-template-columns:repeat(${FIG.views(e[8]).length+1},minmax(0,1fr))">${FIG.views(e[8]).map(v=>fig(i,'',v)).join('')}${mm(i)}</div>
  <div class="row">${e[2].map(m=>`<span class="key"><i style="background:var(--red)"></i>${esc(m)}</span>`).join('')}${e[3].map(m=>`<span class="key"><i style="background:var(--ms)"></i>${esc(m)}</span>`).join('')}</div>
  <p class="small mute" style="margin:0;text-transform:capitalize">${esc(e[4])} · ${esc(e[5])}</p>
@@ -1691,6 +1729,8 @@ document.addEventListener('click',e=>{
   case 'tearly':tEarly();break;
   case 'tstop':tStop();break;
   case 'rmin':{const id=b.dataset.id;S.rMin=S.rMin||{};if(S.rMin[id])delete S.rMin[id];else S.rMin[id]=1;saveS();render();break}
+  case 'hxm':if(HX){HX.m+=+b.dataset.d;if(HX.m<0){HX.m=11;HX.y--}if(HX.m>11){HX.m=0;HX.y++}hxDraw()}break;
+  case 'hxd':if(HX){const d=parseD(b.dataset.d);HX.sel=b.dataset.d;HX.y=d.getFullYear();HX.m=d.getMonth();hxDraw();$('hx')?.scrollIntoView({block:'nearest'})}break;
   case 'rnudge':{const s=A.items[I].sets[J];s.r=Math.max(0,(+s.r||0)+(+b.dataset.d));$('p'+I+'_'+J).value=s.r;upE(I,J);saveA();break}
  case 'rinc':{const it=routine(b.dataset.ri).items[+b.dataset.k],f=b.dataset.f;it[f]=Math.max(1,(+it[f]||0)+(+b.dataset.d));const el=$('r'+f[0]+b.dataset.ri+'_'+b.dataset.k);if(el)el.value=it[f];saveS();break}
  case 'kp':kpKey(b.dataset.k);break;
