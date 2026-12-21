@@ -265,6 +265,18 @@ body.tmro{overflow:hidden}body.kpo{padding-bottom:380px}
 #gear svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .setg{display:grid;gap:6px;padding:12px 0;border-top:2px dashed var(--line)}.setg:first-of-type{border-top:0}
 .setg p{margin:0}
+
+/* comic panels */
+main .card{border:4px solid #111!important;border-radius:0!important;box-shadow:6px 6px 0 #111!important;position:relative;isolation:isolate;overflow:visible!important}
+main .card:nth-of-type(3n+1){transform:rotate(-.6deg)}main .card:nth-of-type(3n+2){transform:rotate(.5deg)}main .card:nth-of-type(3n){transform:rotate(-.25deg)}
+main .card:nth-of-type(odd)::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(rgba(0,0,0,.09) 1.2px,transparent 1.3px) 0 0/7px 7px;mix-blend-mode:multiply;
+ -webkit-mask-image:radial-gradient(circle at 100% 0,#000,transparent 55%);mask-image:radial-gradient(circle at 100% 0,#000,transparent 55%)}
+main .card :is(h2,h3),main :is(h2,h3):not(:is(.card,.ex,.rung,.kpi,.day,.how,.ritem) *){display:inline-block;width:auto;max-width:100%;background:#ffd23f;color:#111!important;-webkit-text-stroke:0!important;text-shadow:none!important;
+ border:3px solid #111;padding:4px 12px;box-shadow:3px 3px 0 #111;transform:rotate(-1.5deg);text-transform:uppercase;font-style:italic}
+main .card>h2:first-child,main .card>.row:first-child h2:first-child{margin-top:-34px!important;margin-left:-10px!important}
+main .card :is(h2,h3):nth-of-type(even){transform:rotate(1deg)}
+main .chip,main .badge{border:2.5px solid #111!important;border-radius:14px 14px 14px 2px!important;box-shadow:2px 2px 0 #111!important}
+main button.pri{border:3px solid #111!important;box-shadow:4px 4px 0 #111!important;transform:skew(-4deg)}
 </style>
 </head>
 <body>
