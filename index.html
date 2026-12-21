@@ -219,6 +219,7 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%}
 /* number pad */
 #kp{position:fixed;left:0;right:0;bottom:0;z-index:45;background:var(--card);border-top:4px solid var(--edge);box-shadow:0 -8px 24px rgba(0,0,0,.3);padding:10px max(3vw,12px) calc(12px + env(safe-area-inset-bottom,0px));display:none}
 #kp.open{display:block}
+.rmin{flex:none;align-self:flex-start;width:40px;min-height:40px;padding:0;font-size:24px;line-height:1;font-weight:700}.rmini{padding-block:10px}.two:has(.rmini){align-items:start}
 .step.tm{grid-template-columns:36px minmax(64px,1fr) 36px}.step.tm input{text-align:center}.rctl .step.tm{width:140px}
 .tgo{white-space:nowrap;padding:0 12px}
 #tmr{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:#111;color:#fff;padding:24px;text-align:center}#tmr[hidden]{display:none}
@@ -1428,7 +1429,7 @@ function vRoutines(){
  <div class="card" style="margin-bottom:16px"><div class="week">${DAYS.map((d,i)=>`<label class="day ${t.di===i?'today':''}"><b>${DAYN[i]}</b><select data-plan="A" data-day="${d}" id="plA${d}">${opt(S.plans.A[d])}</select></label>`).join('')}</div></div>
  <div class="row" style="justify-content:space-between;margin:24px 0 12px"><h2>Routines</h2><button class="pri" data-act="newR">+ New routine</button></div>
  ${S.routines.length?'':'<div class="card empty"><p>Make a workout list, like Push day or Leg day, then put it on any day above.</p></div>'}
- <div class="two">${S.routines.map(r=>`<div class="card"><div class="row" style="flex-wrap:nowrap">${badge(hero(r.hero),72)}<div style="flex:1"><input id="rn${esc(r.id)}" data-rname="${esc(r.id)}" value="${esc(r.name)}" aria-label="Routine name" style="font-weight:700"></div></div>
+ <div class="two">${S.routines.map(r=>S.rMin&&S.rMin[r.id]?`<div class="card rmini"><div class="row" style="flex-wrap:nowrap">${badge(hero(r.hero),44)}<div style="flex:1;min-width:0"><b>${esc(r.name)}</b><div class="small mute">${r.items.length} exercise${r.items.length===1?'':'s'}</div></div><button class="pri" data-act="startR" data-id="${esc(r.id)}">Start</button><button class="rmin" data-act="rmin" data-id="${esc(r.id)}" aria-label="Open ${esc(r.name)}" aria-expanded="false">+</button></div></div>`:`<div class="card"><div class="row" style="flex-wrap:nowrap">${badge(hero(r.hero),72)}<div style="flex:1"><input id="rn${esc(r.id)}" data-rname="${esc(r.id)}" value="${esc(r.name)}" aria-label="Routine name" style="font-weight:700"></div><button class="rmin" data-act="rmin" data-id="${esc(r.id)}" aria-label="Shrink ${esc(r.name)}" aria-expanded="true">−</button></div>
   <label class="small mute" style="display:block;margin-top:8px">Mascot character<select id="rh${esc(r.id)}" data-rhero="${esc(r.id)}"><option value="">None</option>${HEROES.filter(h=>UNL.has(h[0])||h[0]===r.hero).map(h=>`<option ${h[0]===r.hero?'selected':''}>${esc(UNL.has(h[0])?h[0]:'??? (locked)')}</option>`).join('')}</select></label>
   <div style="display:grid;gap:10px;margin-top:12px">${r.items.map((it,k)=>`<div class="ritem"><div class="rfig">${fig(it.ex)}</div><div class="rbody"><b>${esc(exName(it.ex))}</b>
    <div class="rctl">${(timed(it.ex)?['sets']:['sets','reps']).map(f=>`<label>${f==='sets'?'Sets':'Reps'}<div class="step rp"><button data-act="rinc" data-ri="${esc(r.id)}" data-k="${k}" data-f="${f}" data-d="-1" aria-label="One less">−</button><input aria-label="${f==='sets'?'Sets':'Reps'}" id="r${f[0]}${esc(r.id)}_${k}" data-ri="${esc(r.id)}" data-k="${k}" data-f="${f}" type="number" inputmode="numeric" value="${it[f]}"><button data-act="rinc" data-ri="${esc(r.id)}" data-k="${k}" data-f="${f}" data-d="1" aria-label="One more">+</button></div></label>`).join('<span>×</span>')}
@@ -1689,6 +1690,7 @@ document.addEventListener('click',e=>{
   case 'tpause':tPause();break;
   case 'tearly':tEarly();break;
   case 'tstop':tStop();break;
+  case 'rmin':{const id=b.dataset.id;S.rMin=S.rMin||{};if(S.rMin[id])delete S.rMin[id];else S.rMin[id]=1;saveS();render();break}
   case 'rnudge':{const s=A.items[I].sets[J];s.r=Math.max(0,(+s.r||0)+(+b.dataset.d));$('p'+I+'_'+J).value=s.r;upE(I,J);saveA();break}
  case 'rinc':{const it=routine(b.dataset.ri).items[+b.dataset.k],f=b.dataset.f;it[f]=Math.max(1,(+it[f]||0)+(+b.dataset.d));const el=$('r'+f[0]+b.dataset.ri+'_'+b.dataset.k);if(el)el.value=it[f];saveS();break}
  case 'kp':kpKey(b.dataset.k);break;
