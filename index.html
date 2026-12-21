@@ -219,6 +219,9 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%}
 /* number pad */
 #kp{position:fixed;left:0;right:0;bottom:0;z-index:45;background:var(--card);border-top:4px solid var(--edge);box-shadow:0 -8px 24px rgba(0,0,0,.3);padding:10px max(3vw,12px) calc(12px + env(safe-area-inset-bottom,0px));display:none}
 #kp.open{display:block}
+.hxb{flex:none;width:44px;min-height:44px;padding:0;display:grid;place-items:center;background:var(--yel);color:#111}
+.hxb svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}.hxb svg .f{fill:currentColor;stroke:none}
+.rtop{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
 .hx{display:grid;gap:10px;border:2.5px solid var(--edge);border-radius:8px;padding:12px;background:var(--bg)}
 .calh{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;text-align:center}.calh button{min-height:40px;padding:0;font-size:22px}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
@@ -1397,7 +1400,7 @@ function vSession(){
  <div class="two">${A.items.map((it,i)=>`<div class="card">
   <div class="row" style="flex-wrap:nowrap;align-items:start"><button style="width:104px;flex:none;padding:0;background:none" data-act="info" data-ex="${it.ex}" aria-label="How to do ${esc(exName(it.ex))}">${fig(it.ex)}</button>
    <div style="flex:1"><h3>${esc(exName(it.ex))}</h3><div class="small mute">${timed(it.ex)?(longT(it.ex)?'Longest: '+fmtT(longT(it.ex)):'Timed · no history yet'):prev[it.ex]?'Best: '+prev[it.ex].w+' × '+prev[it.ex].r+' ≈ '+r5(prev[it.ex].e)+' 1RM':'No history yet'}</div><div style="width:84px;margin-top:4px">${mm(it.ex)}</div></div>
-   <button class="ghost" style="padding:0 10px" data-act="rmEx" data-i="${i}" aria-label="Remove exercise">✕</button></div>
+   <div class="row" style="gap:6px;flex-wrap:nowrap;flex:none">${hxBtn(it.ex)}<button class="ghost" style="padding:0 10px" data-act="rmEx" data-i="${i}" aria-label="Remove exercise">✕</button></div></div>
   ${timed(it.ex)?tTable(it,i):`<div class="scroll"><table class="sets"><tr><th>Set</th><th>Weight (lb)</th><th>Reps</th><th>1RM</th><th></th></tr>
   ${it.sets.map((s,j)=>`<tr class="${s.done?'ok':''}" id="r${i}_${j}"><td><b>${j+1}</b></td>
    <td><button class="wbox ${target&&target[0]===i&&target[1]===j?'on':''}" id="w${i}_${j}" data-act="wsel" data-i="${i}" data-j="${j}" aria-label="Set ${j+1} weight. Tap to load plates, tap again to type">${s.w===''||s.w==null?'—':esc(s.w)}</button></td>
@@ -1446,7 +1449,7 @@ function vRoutines(){
  ${S.routines.length?'':'<div class="card empty"><p>Make a workout list, like Push day or Leg day, then put it on any day above.</p></div>'}
  <div class="two">${S.routines.map(r=>S.rMin&&S.rMin[r.id]?`<div class="card rmini"><div class="row" style="flex-wrap:nowrap">${badge(hero(r.hero),44)}<div style="flex:1;min-width:0"><b>${esc(r.name)}</b><div class="small mute">${r.items.length} exercise${r.items.length===1?'':'s'}</div></div><button class="pri" data-act="startR" data-id="${esc(r.id)}">Start</button><button class="rmin" data-act="rmin" data-id="${esc(r.id)}" aria-label="Open ${esc(r.name)}" aria-expanded="false">+</button></div></div>`:`<div class="card"><div class="row" style="flex-wrap:nowrap">${badge(hero(r.hero),72)}<div style="flex:1"><input id="rn${esc(r.id)}" data-rname="${esc(r.id)}" value="${esc(r.name)}" aria-label="Routine name" style="font-weight:700"></div><button class="rmin" data-act="rmin" data-id="${esc(r.id)}" aria-label="Shrink ${esc(r.name)}" aria-expanded="true">−</button></div>
   <label class="small mute" style="display:block;margin-top:8px">Mascot character<select id="rh${esc(r.id)}" data-rhero="${esc(r.id)}"><option value="">None</option>${HEROES.filter(h=>UNL.has(h[0])||h[0]===r.hero).map(h=>`<option ${h[0]===r.hero?'selected':''}>${esc(UNL.has(h[0])?h[0]:'??? (locked)')}</option>`).join('')}</select></label>
-  <div style="display:grid;gap:10px;margin-top:12px">${r.items.map((it,k)=>`<div class="ritem"><div class="rfig">${fig(it.ex)}</div><div class="rbody"><b>${esc(exName(it.ex))}</b>
+  <div style="display:grid;gap:10px;margin-top:12px">${r.items.map((it,k)=>`<div class="ritem"><div class="rfig">${fig(it.ex)}</div><div class="rbody"><div class="rtop"><b>${esc(exName(it.ex))}</b>${hxBtn(it.ex)}</div>
    <div class="rctl">${(timed(it.ex)?['sets']:['sets','reps']).map(f=>`<label>${f==='sets'?'Sets':'Reps'}<div class="step rp"><button data-act="rinc" data-ri="${esc(r.id)}" data-k="${k}" data-f="${f}" data-d="-1" aria-label="One less">−</button><input aria-label="${f==='sets'?'Sets':'Reps'}" id="r${f[0]}${esc(r.id)}_${k}" data-ri="${esc(r.id)}" data-k="${k}" data-f="${f}" type="number" inputmode="numeric" value="${it[f]}"><button data-act="rinc" data-ri="${esc(r.id)}" data-k="${k}" data-f="${f}" data-d="1" aria-label="One more">+</button></div></label>`).join('<span>×</span>')}
    <button class="ghost" data-act="rmRi" data-id="${esc(r.id)}" data-k="${k}" aria-label="Remove ${esc(exName(it.ex))}">✕</button></div></div></div>`).join('')}</div>
   <div class="row" style="margin-top:10px"><button data-act="addRi" data-id="${esc(r.id)}">+ Exercise</button><button class="pri" data-act="startR" data-id="${esc(r.id)}">Start</button><button class="ghost" data-act="delR" data-id="${esc(r.id)}">Delete</button></div></div>`).join('')}</div>`;
@@ -1613,6 +1616,10 @@ function hxHTML(){const {ex,D,y,m,sel}=HX,T=timed(ex);
   <div class="row" style="gap:6px;margin-top:6px">${x.ss.map((s,j)=>`<span class="chip">Set ${j+1}: <b>${setTxt(ex,s)}</b></span>`).join('')}</div>${T?'':`<div class="small mute" style="margin-top:6px">Best set ≈ ${r5(x.e)} lb 1RM</div>`}</div>`:'<p class="small mute" style="margin:0">Tap a highlighted day to see its sets.</p>'}
  <details class="hxall"><summary>All ${D.length} day${D.length===1?'':'s'}</summary><div class="hxlist">${D.map((r,j)=>{const p=D[j+1],v=p?r.top-p.top:0;return `<button class="ghost" data-act="hxd" data-d="${r.d}"><span>${parseD(r.d).toLocaleDateString([],{month:'short',day:'numeric',year:'2-digit'})}</span><span>${r.ss.length} set${r.ss.length===1?'':'s'}</span><b>${topTxt(ex,r.top)}</b><span class="chg ${v>0?'up':v<0?'dn':''}">${p?(v>0?'▲':v<0?'▼':'='):''}</span></button>`}).join('')}</div></details>`}
 function hxDraw(){const el=$('hx');if(el&&HX){const open=el.querySelector('details')?.open;el.innerHTML=hxHTML();if(open)el.querySelector('details').open=true}}
+const CALI='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M7 14h3v3H7z" class="f"/></svg>';
+const hxBtn=ex=>`<button class="hxb" data-act="hist" data-ex="${ex}" aria-label="History of ${esc(exName(ex))}">${CALI}</button>`;
+function histDlg(i){openD(`<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h2>${esc(exName(i))}</h2><button class="ghost" data-act="close">Close</button></div>
+ ${timed(i)?'<p class="small mute" style="margin:0">Timed exercise: each day shows your longest time.</p>':''}${hxOpen(i)}<div class="row"><button data-act="info" data-ex="${i}">How to do it</button></div>`)}
 function info(i){const e=EX[i];openD(`<div class="row" style="justify-content:space-between"><h2>${esc(e[0])}</h2><button class="ghost" data-act="close">Close</button></div>
  ${hxOpen(i)}
  <div class="duo" style="grid-template-columns:repeat(${FIG.views(e[8]).length+1},minmax(0,1fr))">${FIG.views(e[8]).map(v=>fig(i,'',v)).join('')}${mm(i)}</div>
@@ -1751,6 +1758,7 @@ document.addEventListener('click',e=>{
   case 'restore':$('restoreIn').click();break;
   case 'restoreGo':{const d=restorePend;restorePend=null;S=Object.assign(S,d.S);W=d.W||[];A=d.A||null;ls.set('s',S);ls.set('w',W);ls.set('a',A);paintArt.k='';$('dlg').close();render();break}
  case 'info':info(ex);break;
+  case 'hist':histDlg(ex);break;
  case 'close':$('dlg').close();break;
  case 'toW':addToA(ex);$('dlg').close();go('today');break;
  case 'toR':{const r=routine($('toRsel').value);r.items.push({ex,sets:isCardio(ex)?1:3,reps:10});saveS();$('dlg').close();go('routines');break}
