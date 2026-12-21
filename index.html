@@ -166,8 +166,12 @@ header .art{position:absolute;inset:0;max-width:none;margin:0;display:block}
 header .cap{position:absolute;left:max(4vw,16px);right:max(4vw,16px);bottom:14px;display:grid;justify-items:start;gap:6px;max-width:1240px;margin:auto}
 header h1{font-size:clamp(46px,8vw,76px);color:#fff;-webkit-text-stroke:2px #111;paint-order:stroke fill;text-shadow:4px 4px 0 #111;transform:rotate(-2deg);line-height:1}
 header p{opacity:1;background:var(--yel);color:#111;border:3px solid #111;padding:2px 12px;box-shadow:3px 3px 0 #111;font-weight:700;transform:rotate(-1deg)}
-main{min-height:100vh;background-color:color-mix(in srgb,var(--bg) 93%,transparent);background-image:radial-gradient(color-mix(in srgb,var(--ink) 10%,transparent) 1.2px,transparent 1.5px);background-size:10px 10px}
-@media(min-width:1300px){main{border-inline:5px solid var(--edge)}}
+main{min-height:100vh}
+html,body{overscroll-behavior:none}
+/* no page box: content sits right on the character background, so loose titles get a comic outline and loose text a small panel */
+main :is(h2,h3):not(:is(.card,.ex,.rung,.kpi,.day,.how,.ritem) *){color:#fff;-webkit-text-stroke:1.5px #111;paint-order:stroke fill;text-shadow:3px 3px 0 #111}
+main>p:not(:has(>button)),main>.row.small,main>.row>.small{width:fit-content;max-width:100%;background:var(--card);color:var(--ink);border:2px solid var(--edge);border-radius:4px;padding:3px 10px;box-shadow:2px 2px 0 var(--edge)}
+main>.row.small .mute,main>.row.small{color:var(--ink)}
 .card,.ex{border:3px solid var(--edge);border-radius:4px;box-shadow:5px 5px 0 var(--edge)}
 button{border:2.5px solid var(--edge);border-radius:6px;box-shadow:3px 3px 0 var(--edge);font-weight:700}
 button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--edge)}
