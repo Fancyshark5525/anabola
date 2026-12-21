@@ -88,6 +88,7 @@ main{max-width:1240px;margin:auto;padding:24px max(4vw,16px)}
 .fig .kbh{fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:round}
 .fig .kbc{fill:light-dark(#2f343c,#8d96a3);stroke:var(--ink);stroke-width:1}
 .fig .padr{fill:none;stroke:light-dark(#d9534a,#c4544c);stroke-width:4.2;stroke-linecap:round}
+.fig .spk{stroke:var(--yel);stroke-width:1.2}
 .fig .foamc{fill:#f08a24;stroke:var(--ink);stroke-width:1}
 .mm{width:100%;display:block}.mm text{fill:var(--mute);font-size:9px}
 .mm .mn{fill:var(--mn)}.mm .mi{fill:var(--mi)}.mm .mp{fill:var(--red)}.mm .ms{fill:var(--ms)}
@@ -376,10 +377,12 @@ function solveSide(f0,f1,s,dyn){
    const a1=(s0.a&&s1.a)?a1r:[sa(a0[0],a1r[0]),sa(a0[1],a1r[1])];
    ch=fk(R,lerp(a0[0],a1[0],s),lerp(a0[1],a1[1],s),l1,l2);
   }
+  if(ch[0][1]>74.5){const ax=ch[1][0]-R[0],ay=ch[1][1]-R[1],L2=ax*ax+ay*ay||1,t=((ch[0][0]-R[0])*ax+(ch[0][1]-R[1])*ay)/L2,fx=R[0]+ax*t,fy=R[1]+ay*t,m=[2*fx-ch[0][0],2*fy-ch[0][1]];if(m[1]<ch[0][1])ch=[m,ch[1]]}
   out['l'+i]=ch;
  });
  const toe=(leg,t0,t1)=>{if(t0&&t1)return lp(t0,t1,s);if(t0||t1)return t0||t1;const a=leg[1],k=leg[0],dx=a[0]-k[0],dy=a[1]-k[1],l=Math.hypot(dx,dy)||1;return [a[0]+5*dy/l,a[1]-5*dx/l]};
- out.toe1=toe(out.l2,f0.toe,f1.toe);out.toe2=toe(out.l3,f0.toe2,f1.toe2);
+ const flo=(t,leg)=>{if(t[1]>74&&leg[1][1]<=76){const a=leg[1],dy=74-a[1],dx=Math.sqrt(Math.max(0,25-dy*dy))*(t[0]>=a[0]?1:-1);return [a[0]+dx,74]}return t};
+ out.toe1=flo(toe(out.l2,f0.toe,f1.toe),out.l2);out.toe2=flo(toe(out.l3,f0.toe2,f1.toe2),out.l3);
  out.ob={};
  const obs=new Set([...Object.keys(f0.ob||{}),...Object.keys(f1.ob||{})]);
  for(const k of obs){const r=v=>v==='h'?out.l0[1]:v==='mid'?lp(out.l0[1],out.l1[1],.5):v;const v0=r((f0.ob||{})[k]??(f1.ob||{})[k]),v1=r((f1.ob||{})[k]??(f0.ob||{})[k]);out.ob[k]=lp(v0,v1,s)}
@@ -523,8 +526,8 @@ const S={
  goodmorning:{fr:[{H:[50,44],T:0,hd:[48,19],ft:[52,74]},{H:[44,45],T:82,hd:[66,40],ft:[52,74]}],dur:2800},
  swing:{fr:[{H:[43,50],T:58,hd:[47,64],ft:[53,74]},{H:[50,44],T:-4,ha:[92,92],ft:[53,74]}],dur:1500,hold:'kb'},
  hipthrust:{fr:[{H:[52,72],T:-50,hd:[56,68],ft:[74,74]},{H:[58,57.5],T:-91,hd:[62,54],ft:[74,74]}],dur:2200,deco:{bench:[8,34,58]}},
- bridge:{fr:[{H:[52,71],T:-100,hd:[36,73],ft:[68,73]},{H:[52,58],T:-112,hd:[36,73],ft:[68,73]}],dur:2200,hold:'none'},
- sbridge:{fr:[{H:[52,71],T:-100,hd:[36,73],ft:[68,73],fa2:[120,120]},{H:[52,58],T:-112,hd:[36,73],ft:[68,73],fa2:[110,110]}],dur:2200,hold:'none'},
+ bridge:{fr:[{H:[52,71],T:-96,hd:[36,73],ft:[68,73]},{H:[52,58],T:-112,hd:[36,73],ft:[68,73]}],dur:2200,hold:'none'},
+ sbridge:{fr:[{H:[52,71],T:-96,hd:[36,73],ft:[68,73],fa2:[120,120]},{H:[52,58],T:-112,hd:[36,73],ft:[68,73],fa2:[110,110]}],dur:2200,hold:'none'},
  bench:{fr:[{H:[58,46],T:-90,hd:[34,22],ft:[72,74]},{H:[58,46],T:-90,hd:[35,41],ft:[72,74]}],dur:2400,deco:{bench:[22,76,49]}},
  incline:{fr:[{H:[60,50],T:-60,hd:[39,14],ft:[76,74]},{H:[60,50],T:-60,hd:[41,33],ft:[76,74]}],dur:2400,deco:{ibench:[[64,54],[36,38]]}},
  icurl:{fr:[{H:[60,50],T:-60,ha:[2,6],ft:[76,74]},{H:[60,50],T:-60,ha:[2,150],ft:[76,74]}],dur:2000,deco:{ibench:[[64,54],[36,38]]}},
@@ -597,7 +600,7 @@ const S={
  flTuck:{fr:[{H:[58,33],T:-90,hd:[30,10],fa:[200,100]},{H:[58,34],T:-90,hd:[30,10],fa:[202,98]}],dur:2400,deco:{bar:[10,20,40]},hold:'none'},
  flAdv:{fr:[{H:[58,33],T:-90,hd:[30,10],fa:[180,90]},{H:[58,34],T:-90,hd:[30,10],fa:[178,92]}],dur:2400,deco:{bar:[10,20,40]},hold:'none'},
  flFull:{fr:[{H:[58,33],T:-90,hd:[30,10],fa:[90,90]},{H:[58,34],T:-90,hd:[30,10],fa:[91,91]}],dur:2400,deco:{bar:[10,20,40]},hold:'none'},
- flRaise:{fr:[{H:[30,58],T:0,hd:[30,10],fa:[0,0]},{H:[58,33],T:-90,hd:[30,10],fa:[90,90]}],dur:3000,deco:{bar:[10,20,40]},hold:'none'},
+ flRaise:{fr:[{H:[30,42],T:0,hd:[30,-6],fa:[0,0]},{H:[58,17],T:-90,hd:[30,-6],fa:[90,90]}],dur:3000,deco:{bar:[-6,20,40]},hold:'none'},
  blever:{fr:[{H:[36,34],T:90,hd:[56,12],fa:[-90,-90]},{H:[36,35],T:90,hd:[56,12],fa:[-89,-89]}],dur:2400,deco:{bar:[12,46,66]},hold:'none',vb:[-8,-10,100]},
  plank:{fr:[{H:[42,62],T:80,hd:[66,73],ft:[18,73]},{H:[42,61],T:80,hd:[66,73],ft:[18,73]}],dur:2600,hold:'none'},
  crunch:{fr:[{H:[56,71],T:-90,hd:'head',ft:[72,73]},{H:[56,71],T:-58,hd:'head',ft:[72,73]}],dur:1800,hold:'none'},
@@ -612,11 +615,11 @@ const S={
  hlr:{fr:[{H:[50,42],T:0,hd:[50,-6],fa:[0,0]},{H:[50,42],T:-8,hd:[50,-6],fa:[96,96]}],dur:2400,deco:{bar:[-6]},hold:'none'},
  kneeraise:{fr:[{H:[50,42],T:0,hd:[50,-6],fa:[0,0]},{H:[50,40],T:-6,hd:[50,-6],fa:[110,10]}],dur:2000,deco:{bar:[-6]},hold:'none'},
  t2b:{fr:[{H:[50,42],T:0,hd:[50,-6],fa:[0,0]},{H:[54,36],T:-30,hd:[50,-6],fa:[168,168]}],dur:2400,deco:{bar:[-6]},hold:'none'},
- abroll:{fr:[{H:[42,56],T:40,hd:[58,72],ft:[22,74],toe:[18,74]},{H:[46,64],T:82,hd:[80,72],ft:[22,74],toe:[18,74]}],dur:2400,ob:1,hold:'none'},
+ abroll:{fr:[{H:[35,60],T:55,hd:[57,68],fa:[-16,-90],fa2:[-16,-90]},{H:[44,66],T:84,hd:[92,68],fa:[-58,-90],fa2:[-58,-90]}],dur:2600,ob:1,hold:'none'},
  cablecrunch:{fr:[{H:[46,56],T:10,hd:'head',ft:[30,74],toe:[26,74]},{H:[46,56],T:70,hd:'head',ft:[30,74],toe:[26,74]}],dur:2000,an:[62,-10],hold:'cable'},
  pallof:{fr:[st({ha:[30,160]}),st({ha:[92,92]})],dur:2400,an:[6,24],hold:'cable'},
  hyper:{fr:[{H:[50,46],T:160,hd:'head',ft:[22,52]},{H:[50,46],T:92,hd:'head',ft:[22,52]}],dur:2400,deco:{pad:[46,52]},hold:'none'},
- superman:{fr:[{H:[50,70],T:92,ha:[90,90],fa:[-90,-90]},{H:[50,70],T:78,ha:[100,100],fa:[-75,-75]}],dur:2400,hold:'none'},
+ superman:{fr:[{H:[50,70],T:92,ha:[90,90],fa:[-90,-90]},{H:[50,70],T:80,ha:[104,104],fa:[-102,-102]}],dur:2400,hold:'none'},
  birddog:{fr:[{H:[38,56],T:90,hd:[62,73],ft:[24,73],toe:[20,74]},{H:[38,56],T:90,ha:[90,90],hd2:[62,73],fa:[-90,-90],ft2:[24,73]}],dur:2400,hold:'none'},
  gkick:{fr:[{H:[38,56],T:90,hd:[62,73],ft:[24,73],toe:[20,74]},{H:[38,55],T:90,hd:[62,73],fa:[-100,-170],ft2:[24,73]}],dur:1800,hold:'none'},
  wallsit:{fr:[{H:[36,53],T:0,ha:[4,8],ft:[56,74]},{H:[36,52.4],T:0,ha:[6,10],ft:[56,74]}],dur:3000,deco:{wall:30},hold:'none'},
@@ -770,7 +773,7 @@ Object.assign(S,{
  mCalfStand:{fr:[{H:[50,46],T:0,hd:[54,22],ft:[50,72],toe:[56,70]},{H:[50,40],T:0,hd:[54,16],ft:[52,66],toe:[57,70]}],dur:1400,deco:{box:[52,70,14],spad:'up'},hold:'none'},
  mSeatCalf:{fr:[{H:[44,58],T:0,ha:[40,40],ft:[60,74],toe:[66,74]},{H:[44,58],T:0,ha:[40,40],ft:[60,69],toe:[66,74]}],dur:1400,deco:{seat:[34,52,62],kpad:1,lever:[86,40]},hold:'none'},
  mHipThrust:{fr:[{H:[52,72],T:-50,hd:[56,68],ft:[74,74]},{H:[58,57.5],T:-91,hd:[62,54],ft:[74,74]}],dur:2200,deco:{bench:[8,34,58],hpad:[90,66]},hold:'none'},
- mGluteKick:{fr:[{H:[44,48],T:44,hd:[64,40],ft:[44,74],fa2:[6,-2]},{H:[44,48],T:44,hd:[64,40],fa:[-88,-92],fa2:[6,-2]}],dur:2000,deco:{vpad:[66,38,6],roller:'hip'},hold:'none'},
+ mGluteKick:{fr:[{H:[44,48],T:44,hd:[64,40],ft:[44,74],ft2:[45,74]},{H:[44,48],T:44,hd:[64,40],fa:[-88,-92],ft2:[45,74]}],dur:2000,deco:{vpad:[66,38,6],roller:'hip'},hold:'none'},
  mBelt:{fr:[{H:[50,44],T:4,ha:[60,60],ft:[56,70]},{H:[38,59],T:30,ha:[70,70],ft:[56,70]}],dur:2600,deco:{belt:1,post:84},hold:'none'},
  mDead:{fr:[{H:[42,54],T:60,hd:[58,62],ft:[54,74]},{H:[50,44],T:0,hd:[51,44],ft:[54,74]}],dur:2600,deco:{lever:[6,66]},hold:'none'},
 });
@@ -811,7 +814,7 @@ function drawSide(def,ph,eq){
  const limb=(c,r)=>`M${pt(r)}L${pt(c[0])}L${pt(c[1])}`;
  let hk=def.hold||HOLD[eq]||'none';if(hk==='none'&&def.dhold)hk=def.dhold;
  let ob='';for(const [k,v] of Object.entries(st.ob)){if(k==='ball')ob+=`<circle cx="${v[0].toFixed(1)}" cy="${v[1].toFixed(1)}" r="5" class="mb"/>`;if(k==='stone')ob+=`<circle cx="${v[0].toFixed(1)}" cy="${v[1].toFixed(1)}" r="8.5" class="stone"/>`}
- if(def.ob===1){const h=st.l0[1];ob+=`<circle cx="${h[0].toFixed(1)}" cy="${(h[1]+1).toFixed(1)}" r="3.5" class="eqo"/>`}
+ if(def.ob===1){const h=st.l0[1],sp=(h[0]*2.2)%360;ob+=`<circle cx="${h[0].toFixed(1)}" cy="69.5" r="4.5" class="kbc"/><path d="M${P(h[0]-3.6*Math.cos(sp*D2R),69.5-3.6*Math.sin(sp*D2R))}L${P(h[0]+3.6*Math.cos(sp*D2R),69.5+3.6*Math.sin(sp*D2R))}" class="spk"/><circle cx="${h[0].toFixed(1)}" cy="69.5" r="1.5" class="hub"/>`}
  return `<path d="M-30 74H130" class="gr"/>`+deco(def.deco,st,ph,'side')+
   `<path d="${limb(st.l3,st.H)}L${pt(st.toe2)}" class="far"/><path d="${limb(st.l1,st.S)}" class="far"/>`+
   `<path d="M${pt(st.H)}L${pt(lp(st.S,st.Hd,.35))}" class="tor"/><circle cx="${st.Hd[0].toFixed(1)}" cy="${st.Hd[1].toFixed(1)}" r="${L.head}" class="hd"/>`+
