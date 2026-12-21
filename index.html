@@ -1528,20 +1528,26 @@ function pushTarget(){if(!target||!A)return;const [i,j]=target,it=A.items[i],s=i
 let TM=null;
 const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
 function tStart(i,j){tStop();const it=A&&A.items[i],s=it&&it.sets[j];if(!s)return;closeKp();
- TM={i,j,best:longT(it.ex),phase:'ready',end:Date.now()+5000,acc:0,t0:0,paused:false,beat:false};
- $('tmrN').textContent=`${exName(it.ex)} · set ${j+1} of ${it.sets.length}`;$('tmrP').textContent='Pause';$('tmrB').textContent=TM.best?'Your longest: '+fmtT(TM.best):'';$('tmr').hidden=false;document.body.classList.add('tmro');
+ TM={i,j,aid:A.id,best:longT(it.ex),phase:'ready',end:Date.now()+5000,acc:0,t0:0,paused:false,beat:false};tSave();tShow()}
+/* the overlay; also used to bring back a stopwatch after the app was closed or reloaded */
+function tShow(){const it=A.items[TM.i];
+ $('tmrN').textContent=`${exName(it.ex)} · set ${TM.j+1} of ${it.sets.length}`;$('tmrP').textContent=TM.paused?'Resume':'Pause';$('tmrB').textContent=TM.best?'Your longest: '+fmtT(TM.best):'';$('tmr').hidden=false;document.body.classList.add('tmro');
  try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(l=>{if(TM)TM.lock=l;else l.release()}).catch(()=>{})}catch(e){}
  tTick();TM.iv=setInterval(tTick,200)}
+/* saved with timestamps, so the time keeps running while the phone is locked or the app is closed */
+const tSave=()=>{if(TM){const {iv,lock,...o}=TM;ls.set('tm',o)}};
+document.addEventListener('visibilitychange',()=>{if(TM&&document.visibilityState==='visible'){tTick();try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(l=>{if(TM)TM.lock=l;else l.release()}).catch(()=>{})}catch(e){}}});
+function tRestore(){const o=ls.get('tm',null);if(!o||TM)return;const it=A&&A.id===o.aid&&A.items[o.i];if(!it||!it.sets[o.j]){ls.set('tm',null);return}TM=o;tShow()}
 const tEl=()=>TM.acc+(TM.paused?0:Date.now()-TM.t0);
 function tTick(){if(!TM)return;
  if(TM.phase==='ready'){const ms=TM.end-Date.now();if(ms>0){$('tmrV').textContent=Math.ceil(ms/1000);$('tmrL').textContent='Get ready';$('tmr').dataset.ph='ready';$('tmrBar').style.width=(100-ms/50)+'%';return}
-  TM.phase='go';TM.t0=Date.now();buzz(250);$('tmrP').hidden=false}
+  TM.phase='go';TM.t0=TM.end;tSave();buzz(250);$('tmrP').hidden=false}
  const sec=Math.floor(tEl()/1000);$('tmrV').textContent=fmtT(sec);$('tmrL').textContent=TM.paused?'Paused':'Go!';$('tmr').dataset.ph='go';
  $('tmrBar').style.width=TM.best?Math.min(100,sec/TM.best*100)+'%':'0';$('tmr').classList.toggle('nobar',!TM.best);
  if(TM.best&&!TM.beat&&sec>TM.best){TM.beat=true;buzz([120,80,120]);$('tmrB').textContent='New longest time!'}}
-function tPause(){if(!TM||TM.phase!=='go')return;if(TM.paused){TM.paused=false;TM.t0=Date.now();$('tmrP').textContent='Pause'}else{TM.acc+=Date.now()-TM.t0;TM.paused=true;$('tmrP').textContent='Resume'}tTick()}
+function tPause(){if(!TM||TM.phase!=='go')return;if(TM.paused){TM.paused=false;TM.t0=Date.now();$('tmrP').textContent='Pause'}else{TM.acc+=Date.now()-TM.t0;TM.paused=true;$('tmrP').textContent='Resume'}tSave();tTick()}
 function tEarly(){if(!TM)return;if(TM.phase==='ready'){tStop();return}tFinish(Math.max(1,Math.floor(tEl()/1000)))}
-function tStop(){if(!TM)return;clearInterval(TM.iv);try{TM.lock&&TM.lock.release()}catch(e){}TM=null;$('tmr').hidden=true;$('tmr').classList.remove('nobar');document.body.classList.remove('tmro')}
+function tStop(){ls.set('tm',null);if(!TM)return;clearInterval(TM.iv);try{TM.lock&&TM.lock.release()}catch(e){}TM=null;$('tmr').hidden=true;$('tmr').classList.remove('nobar');document.body.classList.remove('tmro')}
 function tFinish(secs){const {i,j}=TM;tStop();buzz(200);const it=A&&A.items[i],s=it&&it.sets[j];if(!s)return;
  s.t=secs;s.done=true;saveA();render();const nx=it.sets.findIndex((x,k)=>k>j&&!x.done);
  openD(`<h2 class="unlh">${fmtT(secs)}</h2><p style="text-align:center;margin:0">${esc(exName(it.ex))}: set ${j+1} saved.</p><div class="row" style="justify-content:center">${nx>=0?`<button class="pri" data-act="tgo" data-i="${i}" data-j="${nx}">▶ Start set ${nx+1}</button>`:''}<button data-act="close">${nx>=0?'Rest first':'Nice!'}</button></div>`)}
@@ -1770,7 +1776,7 @@ function start(hot){
  if(hot&&hot.view)view=hot.view;if(hot&&hot.A!==undefined)A=hot.A;
  const h=location.hash.slice(1);if(['today','library','routines','progress','heroes'].includes(h))view=h;
  render();
- Promise.resolve(EXDATA).then(d=>{d.forEach(e=>e[8]=e[8]||FIG.classify(e));EX=d;render()}).catch(()=>{$('main').innerHTML='<p>Could not load the exercise list. Reload the page to try again.</p>'});
+ Promise.resolve(EXDATA).then(d=>{d.forEach(e=>e[8]=e[8]||FIG.classify(e));EX=d;render();tRestore()}).catch(()=>{$('main').innerHTML='<p>Could not load the exercise list. Reload the page to try again.</p>'});
  window.claude?.hot?.snapshot(()=>({view,A}));
  connect();
 }
