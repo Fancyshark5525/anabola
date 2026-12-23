@@ -1342,7 +1342,7 @@ const badge=(h,s=64)=>!h?'':!UNL.has(h[0])?MYST(s):`<span class="badge" style="w
 
 /* bump FRESH to wipe everyone's progress once (pictures are kept) */
 const FRESH=2;
-function wipe(o){const keep={plm:o.plm||{},plk:o.plk||{},pics:o.pics||{},picAlt:o.picAlt||{},bar:o.bar,barId:o.barId,hotOff:o.hotOff,theme:o.theme||'light',bgRand:!!o.bgRand,fOff:!!o.fOff};return Object.assign({bw:0,routines:[],plans:{A:{},B:{}},plan:'A',altWeeks:false},JSON.parse(JSON.stringify(keep)),{fresh:FRESH})}
+function wipe(o){const keep={cust:o.cust||[],plm:o.plm||{},plk:o.plk||{},pics:o.pics||{},picAlt:o.picAlt||{},bar:o.bar,barId:o.barId,hotOff:o.hotOff,theme:o.theme||'light',bgRand:!!o.bgRand,fOff:!!o.fOff};return Object.assign({bw:0,routines:[],plans:{A:{},B:{}},plan:'A',altWeeks:false},JSON.parse(JSON.stringify(keep)),{fresh:FRESH})}
 let UNL=new Set();
 let EX=[];
 let S=Object.assign({bw:0,bar:45,barId:'oly',routines:[],plans:{A:{},B:{}},plan:'A',altWeeks:false,theme:'light',pics:{},fresh:FRESH},{"bar": 45, "barId": "oly", "hotOff": true, "picAlt": {"Ippo Makunouchi": 0}});
@@ -1434,6 +1434,7 @@ function render(){
  document.body.classList.toggle('hot',view==='today'&&!S.hotOff);document.body.classList.toggle('hotoff',view==='today'&&!!S.hotOff);
  const m=$('main');
  if(!EX.length){m.innerHTML='<p class="mute">Loading exercises…</p>';return}
+ exCustom();
  m.innerHTML=((view==='today'||view==='progress')?bkNag():'')+({today:vToday,library:vLib,routines:vRoutines,progress:vProgress,heroes:vHeroes}[view]||vToday)();
  if(view==='progress'){chartRO.disconnect();const c=$('chart');if(c)chartRO.observe(c);drawChart()}
  FIG.mount(m);renderHot();
@@ -1502,6 +1503,7 @@ function vLib(){
  return `${exFilters(st,{cat:'cat',mus:'mus',eq:'eqf'})}
  <input id="libQ" placeholder="Search ${CATS.find(c=>c[0]===libCat)[1].toLowerCase()}…" value="${esc(libQ)}" style="margin-bottom:14px">
  <div class="row small mute" style="margin-bottom:10px"><span>${L.length} exercises</span>${exKey}</div>
+ <button class="pri" data-act="cxNew" style="margin-bottom:14px">+ Add your own exercise</button>${libQ&&!L.length?`<p class="mute">Nothing called “${esc(libQ)}” here. Add it as your own exercise with the button above.</p>`:''}
  <div class="grid">${L.slice(0,libN).map(e=>exCard(e,'info')).join('')}</div>
  ${L.length>libN?`<p style="text-align:center"><button data-act="more">Show more (${L.length-libN} left)</button></p>`:''}`;
 }
@@ -1685,26 +1687,62 @@ const CALI='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width=
 const hxBtn=ex=>`<button class="hxb" data-act="hist" data-ex="${ex}" aria-label="History of ${esc(exName(ex))}">${CALI}</button>`;
 function histDlg(i){openD(`<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h2>${esc(exName(i))}</h2><button class="ghost" data-act="close">Close</button></div>
  ${timed(i)?'<p class="small mute" style="margin:0">Timed exercise: each day shows your longest time.</p>':''}${hxOpen(i)}<div class="row"><button data-act="info" data-ex="${i}">How to do it</button></div>`)}
-function info(i){const e=EX[i];openD(`<div class="row" style="justify-content:space-between"><h2>${esc(e[0])}</h2><button class="ghost" data-act="close">Close</button></div>
+/* ---------- your own exercises ---------- */
+const CX0=5000;let cx=null,cxPick=false;
+function exCustom(){(S.cust||[]).forEach(e=>{EX[e[7]]=e;if(typeof TC==='object')delete TC[e[7]]})}
+function cxMuscles(){const m=new Set();EX.forEach(e=>e&&e[2].forEach(x=>m.add(x)));return [...m].sort()}
+function cxOpen(i,q){cxPick=!!(pickCb&&$('pickL'));const e=i!=null?EX[i]:null;
+ cx=e?{id:i,name:e[0],cat:e[1],mus:e[2][0]||'',mus2:e[3][0]||'',eq:e[4],steps:e[6].join('\n'),key:e[8],like:null,q:''}:{id:null,name:q||'',cat:(view==='library'?libCat:PK.cat)||'w',mus:'',mus2:'',eq:'',steps:'',key:null,like:null,q:''};
+ cxForm()}
+function cxKey(){return cx.key||FIG.classify([cx.name||'exercise',cx.cat,[cx.mus],[],cx.eq||'body only','beginner',[],0])}
+function cxForm(){const ms=cxMuscles(),eqs=Object.keys(EQN).concat(['none']);
+ openD(`<h2>${cx.id!=null?'Edit your exercise':'Add your own exercise'}</h2>
+ <label class="small">Name<input data-cx="name" id="cxName" value="${esc(cx.name)}" placeholder="e.g. Cable Y Raise" autocomplete="off"></label>
+ <div class="small" style="margin-top:10px">Type</div><div class="row">${CATS.map(([k,n])=>`<button class="chip ${k===cx.cat?'on':''}" data-act="cxCat" data-k="${k}">${n}</button>`).join('')}</div>
+ <div class="row" style="gap:8px;margin-top:10px;flex-wrap:nowrap">
+  <label class="small" style="flex:1">Main muscle<select data-cx="mus" id="cxMus"><option value="">Choose…</option>${ms.map(m=>`<option ${m===cx.mus?'selected':''}>${esc(m)}</option>`).join('')}</select></label>
+  <label class="small" style="flex:1">Also works<select data-cx="mus2" id="cxMus2"><option value="">Nothing else</option>${ms.map(m=>`<option ${m===cx.mus2?'selected':''}>${esc(m)}</option>`).join('')}</select></label></div>
+ <label class="small" style="display:block;margin-top:10px">Equipment<select data-cx="eq" id="cxEq"><option value="">Choose…</option>${eqs.filter(q=>q!=='none').map(q=>`<option value="${esc(q)}" ${q===cx.eq?'selected':''}>${esc(EQN[q]||q)}</option>`).join('')}</select></label>
+ <h3 style="margin:14px 0 6px">Animation</h3>
+ <div class="row" style="flex-wrap:nowrap;gap:10px;align-items:center"><div id="cxPrev" style="width:120px;flex:none"></div><div class="small mute" id="cxLike"></div></div>
+ <input data-cx="q" id="cxQ" placeholder="Moves like… search an exercise" value="${esc(cx.q)}" autocomplete="off" style="margin-top:8px"><div id="cxL" class="grid" style="grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px;margin-top:6px"></div>
+ <label class="small" style="display:block;margin-top:12px">How to do it (optional, one step per line)<textarea data-cx="steps" id="cxSteps" rows="3" style="width:100%;font:inherit;padding:8px;border-radius:10px">${esc(cx.steps)}</textarea></label>
+ <p class="small" id="cxErr" style="color:var(--red);min-height:1em;margin:6px 0"></p>
+ <div class="row" style="gap:8px"><button class="pri" data-act="cxSave">${cx.id!=null?'Save changes':'Add exercise'}</button><button data-act="close">Cancel</button></div>`);
+ cxPrev();cxList()}
+function cxPrev(){const p=$('cxPrev');if(!p)return;const k=cxKey();p.innerHTML=FIG.fig(k,cx.eq||'body only','');FIG.mount(p);
+ $('cxLike').innerHTML=cx.like!=null?`Moves like <b>${esc(exName(cx.like))}</b>. <button class="ghost" data-act="cxAuto">Let the app guess</button>`:`The app guessed this from the name and equipment. If it’s wrong, search below for an exercise that moves the same way and tap it.`}
+function cxList(){const L=$('cxL');if(!L)return;const q=cx.q.toLowerCase().trim();if(!q){L.innerHTML='';return}
+ const r=EX.filter(e=>e&&e[1]!=='x'&&e[0].toLowerCase().includes(q)).slice(0,9);
+ L.innerHTML=r.map(e=>`<button class="ex" data-act="cxAnim" data-ex="${e[7]}" style="padding:4px;gap:2px">${FIG.fig(e[8],e[4],'')}<span class="small">${esc(e[0])}</span></button>`).join('')||'<p class="small mute">No match.</p>';FIG.mount(L)}
+function cxSave(){const err=t=>{$('cxErr').textContent=t};const name=cx.name.trim().replace(/\s+/g,' ');
+ if(!name)return err('Give it a name.');if(!cx.mus)return err('Choose the main muscle.');if(!cx.eq)return err('Choose the equipment.');
+ if(EX.some(e=>e&&e[1]!=='x'&&e[7]!==cx.id&&e[0].toLowerCase()===name.toLowerCase()))return err('There’s already an exercise with that name.');
+ S.cust=S.cust||[];const id=cx.id!=null?cx.id:Math.max(CX0-1,...S.cust.map(e=>e[7]))+1;
+ const e=[name,cx.cat,[cx.mus],cx.mus2&&cx.mus2!==cx.mus?[cx.mus2]:[],cx.eq,'beginner',cx.steps.split('\n').map(x=>x.trim()).filter(Boolean),id,cxKey()];
+ const i=S.cust.findIndex(x=>x[7]===id);if(i>=0)S.cust[i]=e;else S.cust.push(e);exCustom();saveS();
+ if(cxPick&&cx.id==null&&pickCb){pickCb(id);$('dlg').close();render();return}
+ info(id);render()}
+function info(i){const e=EX[i];openD(`<div class="row" style="justify-content:space-between"><h2>${esc(e[0])}</h2><button class="ghost" data-act="close">Close</button></div>${i>=CX0?`<div class="row" style="gap:8px"><span class="tag">Your own exercise</span><button data-act="cxEdit" data-ex="${i}">Edit</button><button data-act="cxDel" data-ex="${i}">Delete</button></div>`:''}
  ${hxOpen(i)}
  <div class="duo" style="grid-template-columns:repeat(${FIG.views(e[8]).length+1},minmax(0,1fr))">${FIG.views(e[8]).map(v=>fig(i,'',v)).join('')}${mm(i)}</div>
  <div class="row">${e[2].map(m=>`<span class="key"><i style="background:var(--red)"></i>${esc(m)}</span>`).join('')}${e[3].map(m=>`<span class="key"><i style="background:var(--ms)"></i>${esc(m)}</span>`).join('')}</div>
  <p class="small mute" style="margin:0;text-transform:capitalize">${esc(e[4])} · ${esc(e[5])}</p>
- <ol style="margin:0;padding-left:20px">${e[6].map(s=>`<li>${esc(s)}</li>`).join('')}</ol>
+ ${e[6].length?`<ol style="margin:0;padding-left:20px">${e[6].map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`:''}
  <div class="row"><button class="pri" data-act="toW" data-ex="${i}">Add to workout</button>${S.routines.length?`<select id="toRsel" style="width:auto">${S.routines.map(r=>`<option value="${esc(r.id)}">${esc(r.name)}</option>`).join('')}</select><button data-act="toR" data-ex="${i}">Add to routine</button>`:''}</div>`)}
 let pickCb=null,pickQ='',pickN=24,pickAdded=[];const PK={cat:'w',mus:'',eq:''};
 function picker(cb,where){pickCb=cb;pickQ='';pickN=24;pickAdded=[];
  $('dlg').classList.add('full');
  openD(`<div class="pkhead"><div><h2>Add exercises</h2><div class="small mute">to ${esc(where)} · tap as many as you like</div></div><button class="pri" data-act="pdone" id="pkDone">Done</button></div>
- <div id="pickF"></div><input id="pickQ" placeholder="Search all ${EX.length} exercises…" autocomplete="off" style="margin:0 0 4px">
+ <div id="pickF"></div><input id="pickQ" placeholder="Search all ${EX.filter(e=>e[1]!=='x').length} exercises…" autocomplete="off" style="margin:0 0 4px">
  <div id="pickN" class="row small mute"></div><div class="grid" id="pickL"></div><div id="pickM"></div>`);pickRender()}
 function pickList(){const q=pickQ.toLowerCase().trim();
- if(q)return EX.filter(e=>e[0].toLowerCase().includes(q)||e[2].join(' ').includes(q)); // search looks everywhere
+ if(q)return EX.filter(e=>e[1]!=='x'&&e[0].toLowerCase().includes(q)||e[2].join(' ').includes(q)); // search looks everywhere
  return EX.filter(e=>e[1]===PK.cat&&(!PK.mus||e[2].includes(PK.mus))&&(!PK.eq||e[4]===PK.eq))}
 function pickRender(){const L=pickList(),q=pickQ.trim();
  $('pickF').innerHTML=exFilters(PK,{cat:'pcat',mus:'pmus',eq:'peq'});$('pickF').classList.toggle('dim',!!q);
  $('pickN').innerHTML=`<span>${q?`${L.length} matches in every category`:`${L.length} exercises`}</span>${exKey}`;
- $('pickL').innerHTML=L.slice(0,pickN).map(e=>{const n=pickAdded.filter(x=>x===e[7]).length;return exCard(e,'picked',`<span class="addp ${n?'on':''}" id="ap${e[7]}">${n?`✓ Added${n>1?' ×'+n:''}`:'+ Add'}</span>`)}).join('')||'<p class="mute">No match. Try another word.</p>';
+ $('pickL').innerHTML=L.slice(0,pickN).map(e=>{const n=pickAdded.filter(x=>x===e[7]).length;return exCard(e,'picked',`<span class="addp ${n?'on':''}" id="ap${e[7]}">${n?`✓ Added${n>1?' ×'+n:''}`:'+ Add'}</span>`)}).join('')||`<p class="mute">No match. Try another word, or <button data-act="cxNew" data-q="${esc(q)}">+ Add “${esc(q)}” as your own exercise</button></p>`;
  $('pickM').innerHTML=L.length>pickN?`<p style="text-align:center"><button data-act="pmore">Show more (${L.length-pickN} left)</button></p>`:'';
  FIG.mount($('pickL'))}
 function pickDone(){$('pkDone').textContent=pickAdded.length?`Done (${pickAdded.length})`:'Done'}
@@ -1837,6 +1875,14 @@ document.addEventListener('click',e=>{
  case 'eqf':libEq=b.dataset.m;libN=40;render();break;
  case 'mus':libMus=b.dataset.m;libN=40;render();break;
  case 'more':libN+=40;render();break;
+ case 'cxNew':cxOpen(null,b.dataset.q||(view==='library'?libQ:''));break;
+ case 'cxEdit':cxOpen(ex);break;
+ case 'cxCat':cx.cat=b.dataset.k;cxForm();break;
+ case 'cxAnim':cx.like=ex;cx.key=EX[ex][8];cxForm();break;
+ case 'cxAuto':cx.like=null;cx.key=null;cxForm();break;
+ case 'cxSave':cxSave();break;
+ case 'cxDel':openD(`<h3>Delete “${esc(exName(ex))}”?</h3><p>It leaves the exercise list and your routines. Workouts you already logged keep it.</p><div class="row" style="gap:8px"><button class="pri" data-act="cxDelGo" data-ex="${ex}">Delete</button><button data-act="close">Cancel</button></div>`);break;
+ case 'cxDelGo':{const c=S.cust.find(x=>x[7]===ex);if(c)c[1]='x';S.routines.forEach(r=>{if(r.items)r.items=r.items.filter(it=>(it.ex??it)!==ex)});saveS();$('dlg').close();render();break}
  case 'newR':S.routines.push({id:uid(),name:'New routine',hero:'',items:[]});saveS();render();break;
  case 'delR':S.routines=S.routines.filter(r=>r.id!==b.dataset.id);for(const p of ['A','B'])for(const d of DAYS)if(S.plans[p][d]===b.dataset.id)delete S.plans[p][d];saveS();render();break;
  case 'addRi':{const r=routine(b.dataset.id);picker(x=>{r.items.push({ex:x,sets:isCardio(x)?1:3,reps:10});saveS()},r.name||'this routine');break}
@@ -1867,6 +1913,7 @@ document.addEventListener('input',e=>{
  if(t.id==='barCustom'){S.bar=Math.max(0,+t.value||0);saveS();renderHot();pushTarget();return}
  if(t.dataset.f&&t.dataset.i!==undefined&&A){const s=A.items[+t.dataset.i].sets[+t.dataset.j];s[t.dataset.f]=t.value===''?'':+t.value;upE(+t.dataset.i,+t.dataset.j);if(t.dataset.f==='w'){fromWeight(t.value);renderHot()}saveA();return}
  if(t.id==='libQ'){libQ=t.value;libN=40;const pos=t.selectionStart;render();const n=$('libQ');n.focus();n.setSelectionRange(pos,pos);return}
+ if(t.dataset.cx){cx[t.dataset.cx]=t.value;if(t.dataset.cx==='q')cxList();else if(t.dataset.cx==='name'||t.dataset.cx==='eq'){cxPrev()}return}
  if(t.id==='pickQ'){pickQ=t.value;pickN=24;pickRender();return}
  if(t.id==='cw'||t.id==='cr'){calc={w:+$('cw').value,r:+$('cr').value};$('calcOut').innerHTML=calcOut(e1(calc.w,calc.r));return}
  if(t.dataset.rname){routine(t.dataset.rname).name=t.value;saveS();return}
