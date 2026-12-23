@@ -1,6 +1,6 @@
 // Keeps Anabola working with no internet once it has been opened once.
 // The app page is checked for updates each time; pictures are kept and never downloaded twice.
-const C='anabola-v33',P='anabola-pics',CORE=['./','./index.html','./manifest.webmanifest','./icon-192.png'];
+const C='anabola-v34',P='anabola-pics',CORE=['./','./index.html','./manifest.webmanifest','./icon-192.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(CORE)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C&&x!==P).map(x=>caches.delete(x)))));self.clients.claim()});
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;const u=new URL(e.request.url);
