@@ -1349,8 +1349,8 @@ let db=null,uidv=null,assets=null,picFor=null;
 const ls={get(k,d){try{const v=localStorage.getItem('ironlog.'+k);return v?JSON.parse(v):d}catch{return d}},set(k,v){try{localStorage.setItem('ironlog.'+k,JSON.stringify(v))}catch{}}};
 let saveT;
 function saveS(){ls.set('s',S);clearTimeout(saveT);saveT=setTimeout(()=>{if(db&&uidv)db.doc('data/users/'+uidv+'/main').set(JSON.parse(JSON.stringify(S))).catch(()=>{})},600)}
-function saveA(){ls.set('a',A)}
-function saveW(w){ls.set('w',W);if(db&&uidv)db.doc('data/users/'+uidv+'/lists/workouts/'+w.id).set(JSON.parse(JSON.stringify(w))).catch(()=>{})}
+function saveA(){ls.set('a',A);bkSoon()}
+function saveW(w){ls.set('w',W);bkSoon();if(db&&uidv)db.doc('data/users/'+uidv+'/lists/workouts/'+w.id).set(JSON.parse(JSON.stringify(w))).catch(()=>{})}
 function delW(id){W=W.filter(w=>w.id!==id);ls.set('w',W);if(db&&uidv)db.doc('data/users/'+uidv+'/lists/workouts/'+id).delete().catch(()=>{})}
 
 const fig=(i,cls,v)=>FIG.fig(EX[i][8],EX[i][4],cls,v);
@@ -1429,7 +1429,7 @@ function render(){
  document.body.classList.toggle('hot',view==='today'&&!S.hotOff);document.body.classList.toggle('hotoff',view==='today'&&!!S.hotOff);
  const m=$('main');
  if(!EX.length){m.innerHTML='<p class="mute">Loading exercises…</p>';return}
- m.innerHTML=({today:vToday,library:vLib,routines:vRoutines,progress:vProgress,heroes:vHeroes}[view]||vToday)();
+ m.innerHTML=((view==='today'||view==='progress')?bkNag():'')+({today:vToday,library:vLib,routines:vRoutines,progress:vProgress,heroes:vHeroes}[view]||vToday)();
  if(view==='progress'){chartRO.disconnect();const c=$('chart');if(c)chartRO.observe(c);drawChart()}
  FIG.mount(m);renderHot();
 }
@@ -1520,7 +1520,7 @@ function vProgress(){
  const sc=score(),bw=S.bw||0,pct=v=>bw?Math.round(v/bw*100)+'%':'—',maxPct=Math.max(150,...have.map(c=>c.best.e/bw*100)),m=e1(calc.w,calc.r);
  const exs=[...new Set(W.flatMap(w=>w.items.map(i=>i.ex)))];
  return `<div class="card" style="margin-bottom:16px">${bwCard()}</div>
- <div class="card" style="margin-bottom:16px"><h3>Your data</h3><p class="small mute">This copy of Anabola keeps everything on this device. To move it to another device, back up here and restore the file there.</p><div class="row" style="gap:8px"><button data-act="backup">Back up</button><button data-act="restore">Restore from file</button></div></div>
+ <div class="card" style="margin-bottom:16px"><h3>Your data</h3><p class="small mute">This copy of Anabola keeps everything on this phone. It backs itself up inside the app every 10 minutes. To keep a copy somewhere safe off the phone (Files, iCloud or Drive), save a backup file now and then.</p><p class="small">${bkStatus()}</p><div class="row" style="gap:8px;flex-wrap:wrap"><button data-act="backup">Save backup file</button><button data-act="bkList">Auto backups</button><button data-act="restore">Restore from file</button></div></div>
  <section class="hero"><div class="card" style="background:var(--blue);color:#fff;border:0">
   <div class="small" style="opacity:.85">Strongest core lift</div>
   ${top?`<h2 style="font-size:clamp(32px,5vw,46px)">${top.n}</h2>${bw?`<div class="big">${pct(top.best.e)}<span style="font-family:Barlow;font-size:18px"> of bodyweight</span></div>`:'<p style="margin:4px 0">Enter your bodyweight above to see this as a % of bodyweight.</p>'}
@@ -1814,9 +1814,15 @@ document.addEventListener('click',e=>{
  case 'cancelY':tStop();A=null;target=null;closeKp();saveA();$('dlg').close();render();break;
  case 'delW':delW(b.dataset.id);render();break;
  case 'sample':sample();break;
-  case 'backup':{const data={app:'anabola',v:1,saved:new Date().toISOString(),S,W,A};const u=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download='anabola-backup-'+today()+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);break}
+  case 'backup':{const data={app:'anabola',v:1,saved:new Date().toISOString(),S,W,A},name='anabola-backup-'+today()+'.json',blob=new Blob([JSON.stringify(data)],{type:'application/json'});
+   let file=null;try{file=new File([blob],name,{type:'application/json'})}catch{}
+   if(file&&navigator.canShare&&matchMedia('(pointer:coarse)').matches&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:'Anabola backup'}).then(bkFiled).catch(()=>{});break}
+   const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);bkFiled();break}
+  case 'bkLater':ls.set('bkSnooze',Date.now());$('bkNag')?.remove();break;
+  case 'bkList':bkList();break;
+  case 'bkPick':bkPick(+b.dataset.k);break;
   case 'restore':$('restoreIn').click();break;
-  case 'restoreGo':{const d=restorePend;restorePend=null;S=Object.assign(S,d.S);W=d.W||[];A=d.A||null;ls.set('s',S);ls.set('w',W);ls.set('a',A);paintArt.k='';$('dlg').close();render();break}
+  case 'restoreGo':{const d=restorePend;bkSnap(1);restorePend=null;S=Object.assign(S,d.S);W=d.W||[];A=d.A||null;ls.set('s',S);ls.set('w',W);ls.set('a',A);paintArt.k='';$('dlg').close();render();break}
  case 'info':info(ex);break;
   case 'hist':histDlg(ex);break;
  case 'close':$('dlg').close();break;
@@ -1874,10 +1880,40 @@ addEventListener('claude:export',e=>e.detail.setRows('#main',W.flatMap(w=>w.item
 
 /* ---------- boot ---------- */
 let restorePend=null;
+/* ---------- automatic backups (inside the app) ---------- */
+const BK_EVERY=10*60e3,BK_KEEP=12,BK_DAYS=14;let bkDB=null,bkLastH=null,bkT=0;
+function bkOpen(){if(bkDB)return bkDB;bkDB=new Promise((ok,no)=>{try{const r=indexedDB.open('anabola-backups',1);r.onupgradeneeded=()=>r.result.createObjectStore('snaps',{keyPath:'t'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}});return bkDB}
+function bkTx(mode,f){return bkOpen().then(db=>new Promise((ok,no)=>{const tx=db.transaction('snaps',mode),st=tx.objectStore('snaps');const out=f(st);tx.oncomplete=()=>ok(out&&out.result!==undefined?out.result:out);tx.onerror=()=>no(tx.error)}))}
+function bkBody(){const s2={...S};delete s2.pics;return {S:s2,W,A}}
+function bkHash(str){let h=5381;for(let i=0;i<str.length;i++)h=(h*33^str.charCodeAt(i))|0;return h+':'+str.length}
+async function bkSnap(force){try{const body=bkBody(),str=JSON.stringify(body),h=bkHash(str);if(!force&&(h===bkLastH||h===ls.get('bkH',null)))return;
+  if(!W.length&&!A&&!force)return;const t=Date.now();
+  await bkTx('readwrite',st=>st.put({t,n:W.length,d:JSON.parse(str)}));bkLastH=h;ls.set('bkH',h);ls.set('bkLast',t);bkPrune()}catch(e){}}
+async function bkPrune(){try{const all=(await bkTx('readonly',st=>st.getAllKeys())).sort((a,b)=>b-a);const keep=new Set(all.slice(0,BK_KEEP)),days=new Set();
+  for(const t of all){const d=ymd(new Date(t));if(!days.has(d)&&days.size<BK_DAYS){days.add(d);keep.add(t)}}
+  const del=all.filter(t=>!keep.has(t));if(del.length)await bkTx('readwrite',st=>{del.forEach(t=>st.delete(t))})}catch(e){}}
+function bkSoon(){clearTimeout(bkT);bkT=setTimeout(()=>bkSnap(),20e3)}
+function ago(t){if(!t)return 'never';const m=Math.round((Date.now()-t)/60e3);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' days ago'}
+function bkStatus(){return `Last auto backup: <b>${ago(ls.get('bkLast',0))}</b> · Last backup file: <b>${ago((ls.get('bkFile',null)||{}).t)}</b>`}
+function bkFiled(){ls.set('bkFile',{t:Date.now(),n:W.length});$('bkNag')?.remove();if(view==='progress')render()}
+function bkDue(){if(!W.length)return false;const f=ls.get('bkFile',null),first=ls.get('bkFirst',0)||Date.now(),sz=ls.get('bkSnooze',0);
+  if(Date.now()-sz<3*864e5)return false;if(f&&f.n===W.length)return false;return Date.now()-(f?f.t:first)>7*864e5}
+function bkNag(){return bkDue()?`<div class="card" id="bkNag" style="margin-bottom:16px"><h3>Back up your history</h3><p class="small">${ls.get('bkFile',null)?'Your last backup file is '+ago(ls.get('bkFile').t)+' old':"You haven’t saved a backup file yet"}, and you've logged new workouts since. Save one somewhere off this phone, like Files, iCloud or Drive.</p><div class="row" style="gap:8px"><button class="pri" data-act="backup">Save backup file</button><button data-act="bkLater">Later</button></div></div>`:''}
+async function bkList(){let rows=[];try{rows=(await bkTx('readonly',st=>st.getAll())).sort((a,b)=>b.t-a.t)}catch(e){}
+  const f=t=>new Date(t).toLocaleString([],{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+  openD(`<h3>Auto backups</h3><p class="small mute">Saved inside the app every 10 minutes while it's open, and when you leave it. The last ${BK_KEEP} are kept, plus one a day for ${BK_DAYS} days.</p>`+
+   (rows.length?`<div style="display:grid;gap:6px;max-height:50vh;overflow:auto">`+rows.map(r=>`<div class="row" style="justify-content:space-between;gap:8px"><span>${esc(f(r.t))} · ${r.n} workout${r.n===1?'':'s'}</span><button data-act="bkPick" data-k="${r.t}">Restore</button></div>`).join('')+`</div>`:`<p>No auto backups yet. The first one is made a few seconds after you log something.</p>`)+
+   `<div class="row" style="margin-top:12px"><button data-act="close">Close</button></div>`)}
+async function bkPick(k){try{const r=await bkTx('readonly',st=>st.get(k));if(!r)return;restorePend={app:'anabola',...r.d,saved:new Date(r.t).toISOString()};
+  openD(`<h3>Restore this auto backup?</h3><p>It has ${r.n} workouts, from ${esc(new Date(r.t).toLocaleString())}. It replaces what's on this phone now. What you have now is saved as an auto backup first, so you can switch back.</p><div class="row" style="gap:8px"><button data-act="restoreGo">Restore</button><button data-act="close">Cancel</button></div>`)}catch(e){}}
 function restoreFile(f){const fr=new FileReader();fr.onload=()=>{let d;try{d=JSON.parse(fr.result)}catch{d=null}
  if(!d||d.app!=='anabola'||!d.S){openD(`<h3>That isn't an Anabola backup</h3><p>Pick a file named like anabola-backup-2026-12-19.json.</p><button data-act="close">OK</button>`);return}
  restorePend=d;openD(`<h3>Restore this backup?</h3><p>It has ${(d.W||[]).length} workouts, saved ${esc(String(d.saved||'').slice(0,10))}. It replaces what's on this device now.</p><div class="row" style="gap:8px"><button data-act="restoreGo">Restore</button><button data-act="close">Cancel</button></div>`)};fr.readAsText(f)}
 function start(hot){
+ if(!ls.get('bkFirst',0))ls.set('bkFirst',Date.now());
+ try{navigator.storage?.persist?.()}catch{}
+ setInterval(()=>bkSnap(),BK_EVERY);setTimeout(()=>bkSnap(),15e3);
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')bkSnap()});addEventListener('pagehide',()=>bkSnap());
  $('restoreIn').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)restoreFile(f)});
  if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
  $('dlg').addEventListener('close',()=>{const d=$('dlg');if(d.classList.contains('full')){d.classList.remove('full');pickCb=null;render()}});
