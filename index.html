@@ -1487,25 +1487,33 @@ function score(){
  return {pts:Math.round(cons*40+Math.max(0,Math.min(1,g/0.15))*40+Math.max(0,Math.min(1,vt/0.2))*20),d28,g,vt,n:W.length}
 }
 /* calisthenics: [share of bodyweight moved, how much harder than the basic version] */
-const CAL={567:[1,1],161:[1,1],856:[1,1],873:[1,1.05],910:[1,1.05],913:[1,1.15],911:[1,1.25],912:[1,1.25],915:[1,1.9],1011:[1,1],
- 211:[.95,1],210:[.95,1],918:[.95,1.05],607:[.95,1.1],1012:[.95,1],
- 575:[.65,1],568:[.65,1],204:[.72,1],889:[.65,1.1],890:[.65,1.3],891:[.65,1.3],892:[.65,1.3],685:[.65,1.6],315:[.9,1.1],906:[.65,2.2]};
+/* calisthenics: [movement u pull-up / d dip / p push-up, share of bodyweight moved, how much harder than the basic version] */
+const CAL={567:['u',1,1],161:['u',1,1],856:['u',1,1],873:['u',1,1.05],910:['u',1,1.05],913:['u',1,1.15],911:['u',1,1.25],912:['u',1,1.25],915:['u',1,1.9],1011:['u',1,1],
+ 211:['d',.95,1],210:['d',.95,1],918:['d',.95,1.05],607:['d',.95,1.1],1012:['d',.95,1],
+ 575:['p',.65,1],568:['p',.65,1],204:['p',.72,1.05],889:['p',.65,1.15],890:['p',.65,1.4],891:['p',.65,1.4],892:['p',.65,1.5],685:['p',.65,2.4],315:['p',.9,2.4],906:['p',.65,3]};
+/* reps at bodyweight -> power level, set to match the weightlifting ladder (1× ≈ beginner, 2× ≈ intermediate, 3× ≈ elite) */
+const CALT={u:[[1,.7],[5,1],[10,1.4],[15,1.8],[20,2.2],[25,2.6],[30,3]],d:[[1,.5],[5,.8],[10,1],[15,1.3],[20,1.6],[30,2.2],[40,2.8],[50,3.3]],
+ p:[[1,.3],[10,.6],[20,.9],[30,1.2],[40,1.5],[50,1.9],[60,2.2],[75,2.7],[100,3.3]]};
+const calR=(g,n)=>{const t=CALT[g];if(n<=t[0][0])return t[0][1]*n/t[0][0];for(let i=1;i<t.length;i++)if(n<=t[i][0]){const [a,x]=t[i-1],[b,y]=t[i];return x+(y-x)*(n-a)/(b-a)}
+ const [a,x]=t[t.length-2],[b,y]=t[t.length-1];return y+(y-x)/(b-a)*(n-b)};
+const calN=(g,r)=>{const t=CALT[g];if(r<=t[0][1])return t[0][0]*r/t[0][1];for(let i=1;i<t.length;i++)if(r<=t[i][1]){const [a,x]=t[i-1],[b,y]=t[i];return a+(b-a)*(r-x)/(y-x)}
+ const [a,x]=t[t.length-2],[b,y]=t[t.length-1];return b+(r-y)*(b-a)/(y-x)};
 /* jumps log inches: [what is measured, box-to-broad factor, extra for one leg] */
 const JUMP={954:['Height',2.8,1],289:['Height',2.8,1],963:['Height',2.8,1.4],948:['Distance',1,1]};
 const jumpy=ex=>!!JUMP[ex];
 const bwReps=ex=>{let m=0;for(const w of W)for(const it of w.items)if(it.ex==ex)for(const s of it.sets)if(s.done!==false&&!(+s.w))m=Math.max(m,+s.r||0);return m};
 const jBest=ex=>{let m=0;for(const w of W)for(const it of w.items)if(it.ex==ex)for(const s of it.sets)if(s.done!==false)m=Math.max(m,+s.d||0);return m};
 const fmtHt=h=>Math.floor(h/12)+' ft '+Math.round(h%12)+' in';
-function calPower(){if(!S.bw)return null;let b=null;
+function calPower(){let b=null;
  for(const w of W)for(const it of w.items){const c=CAL[it.ex];if(!c)continue;for(const s of it.sets){const r=+s.r;if(s.done===false||!r)continue;
-  const add=+s.w||0,v=(c[0]*S.bw*c[1]+add)*(r==1?1:1+Math.min(r,40)/30)/S.bw;if(!b||v>b.v)b={v,ex:it.ex,w:add,r}}}
- if(!b)return null;return {r:Math.max(0,2*b.v-1),b,n:exName(b.ex)}}
+  const add=S.bw?+s.w||0:0,fb=c[1]*(S.bw||170),eq=c[2]===1&&!add?r:((c[2]*fb+add)/fb*(1+r/30)-1)*30,v=calR(c[0],eq);if(!b||v>b.v)b={v,ex:it.ex,w:add,r}}}
+ if(!b)return null;return {r:b.v,b,n:exName(b.ex)}}
 function plyPower(){if(!S.ht)return null;let b=null;
  for(const w of W)for(const it of w.items){const j=JUMP[it.ex];if(!j)continue;for(const s of it.sets){const d=+s.d;if(s.done===false||!d)continue;
   const v=d*j[1]*j[2]/S.ht;if(!b||v>b.v)b={v,ex:it.ex,d}}}
  if(!b)return null;return {r:Math.max(0,1+(b.v-1)*2.5),b,n:exName(b.ex)}}
-const calNeed=x=>{const s=(x+1)/2;if(s<1){const n=Math.ceil((s/.65-1)*30);return n<=1?'1 push-up':n+' push-ups'}
- if(s<=1+40/30){const n=Math.max(1,Math.ceil((s-1)*30));return n+' pull-up'+(n>1?'s':'')}return S.bw?'1 pull-up +'+r5((s-1)*S.bw)+' lb':''};
+const calNeed=x=>{const u=calN('u',x);if(u<1){const n=Math.max(1,Math.ceil(calN('p',x)));return n+' push-up'+(n>1?'s':'')}
+ if(u<=35){const n=Math.ceil(u-1e-9);return n+' pull-up'+(n>1?'s':'')}return S.bw?'1 pull-up +'+r5((1+u/30)/(1+1/30)*S.bw-S.bw)+' lb':Math.ceil(u)+' pull-ups'};
 const plyNeed=(x,short)=>{if(!S.ht)return '';const s=1+(x-1)/2.5,br=Math.ceil(s*S.ht),bx=Math.ceil(s*S.ht/2.8);return short?br+' in broad':`${br} in broad jump or ${bx} in box jump`};
 const STY=[
  {k:'w',n:'Weightlifting',get:()=>power(),det:x=>S.bw?r5(x*S.bw).toLocaleString()+' lb':'',
