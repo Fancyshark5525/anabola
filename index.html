@@ -227,6 +227,8 @@ body.slim #gear{top:50%;transform:translateY(-50%)}
 .wd i{position:absolute;top:-11px;left:50%;transform:translateX(-50%) rotate(-4deg);background:var(--red);color:#fff;font:11px/1 Bangers,Impact,sans-serif;letter-spacing:.06em;padding:3px 5px 2px;border:2px solid var(--edge);font-style:normal;white-space:nowrap}
 .dlist{display:grid;gap:8px}.dopt{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;background:var(--card);border:2.5px solid var(--edge);box-shadow:3px 3px 0 var(--edge);color:var(--ink);text-align:left}
 .dopt.on{background:var(--yel);color:#111}
+.c3{list-style:none;margin:6px 0;padding:0;display:grid;gap:4px}.c3 li{display:grid;grid-template-columns:78px minmax(0,1fr) auto;gap:8px;align-items:baseline}
+.lpanel span{text-align:center}.rung>div:last-child .small{max-width:104px;margin-left:auto}
 .cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
 .cchar{display:grid;justify-items:center;align-content:start;gap:3px;padding:8px 4px;background:var(--card);color:var(--ink);border:2.5px solid var(--edge);box-shadow:3px 3px 0 var(--edge);border-radius:4px;text-align:center}
 .cchar.cur{outline:3px solid var(--red);outline-offset:1px}.cchar b{font-size:13.5px;line-height:1.15}.cchar .small{font-size:11px;line-height:1.15}
@@ -1468,7 +1470,7 @@ function hud(){const el=$('hud');document.body.classList.toggle('today',view==='
  if(A){let d=0,n=0;for(const it of A.items)for(const x of it.sets){n++;if(x.done)d++}line=d>=n&&n?'Every set done. Hit Finish!':`${d} of ${n} sets done. Keep pushing!`}
  else if(r)line=`Today's mission: ${r.name}. Let's go!`;else line=W.length||R?'No plan today. A quick workout still counts!':'Log a workout to start unlocking heroes!';
  let best=null;for(const sk of STY){const Q=sk.get();if(!Q)continue;const pool=poolOf(sk.k),nx=pool.find(x=>x[2]>Q.r);if(!nx)continue;
-  const lo=Math.max(0,...pool.filter(x=>x[2]<=Q.r).map(x=>x[2])),pc=(Q.r-lo)/(nx[2]-lo)*100;if(!best||pc>best.pc)best={pc,go:sk.go(nx[2],Q)}}
+  const lo=Math.max(0,...pool.filter(x=>x[2]<=Q.r).map(x=>x[2])),pc=(Q.r-lo)/(nx[2]-lo)*100;const gap=nx[2]-Q.r;if(!best||gap<best.gap)best={gap,pc,go:sk.go(nx[2],Q)}}
  let meter='';if(best)meter=`<div class="meter"><div class="mt"><span>Next unlock: <b>Mystery hero</b></span><span>${best.go}</span></div><div class="mb"><i style="width:${Math.max(4,Math.min(100,best.pc)).toFixed(0)}%"></i></div></div>`;
  else if(un.length===HEROES.length)meter=`<div class="meter"><div class="mt"><b>Every hero unlocked!</b></div></div>`;
  el.innerHTML=`<div class="bub">${h?`<b>${esc(h[5]||'')}</b> `:''}${esc(line)}</div>
@@ -1522,23 +1524,31 @@ const jumpy=ex=>!!JUMP[ex];
 const bwReps=ex=>{let m=0;for(const w of W)for(const it of w.items)if(it.ex==ex)for(const s of it.sets)if(s.done!==false&&!(+s.w))m=Math.max(m,+s.r||0);return m};
 const jBest=ex=>{let m=0;for(const w of W)for(const it of w.items)if(it.ex==ex)for(const s of it.sets)if(s.done!==false)m=Math.max(m,+s.d||0);return m};
 const fmtHt=h=>Math.floor(h/12)+' ft '+Math.round(h%12)+' in';
-function calPower(){let b=null;
+/* the average of the best pull-up, dip and push-up scores; a movement not logged yet counts as zero */
+const CALG=[['u','pull-up','pull'],['d','dip','dip'],['p','push-up','push']];
+function calPower(){const g={};let any=false;
  for(const w of W)for(const it of w.items){const c=CAL[it.ex];if(!c)continue;for(const s of it.sets){const r=+s.r;if(s.done===false||!r)continue;
-  const add=S.bw?+s.w||0:0,fb=c[1]*(S.bw||170),eq=c[2]===1&&!add?r:((c[2]*fb+add)/fb*(1+r/30)-1)*30,v=calR(c[0],eq);if(!b||v>b.v)b={v,ex:it.ex,w:add,r}}}
- if(!b)return null;return {r:b.v,b,n:exName(b.ex)}}
+  const add=S.bw?+s.w||0:0,fb=c[1]*(S.bw||170),eq=c[2]===1&&!add?r:((c[2]*fb+add)/fb*(1+r/30)-1)*30,v=calR(c[0],eq);any=true;if(!g[c[0]]||v>g[c[0]].v)g[c[0]]={v,ex:it.ex,w:add,r}}}
+ return any?{r:CALG.reduce((a,[k])=>a+(g[k]?g[k].v:0),0)/3,g}:null}
 function plyPower(){if(!S.ht)return null;let b=null;
  for(const w of W)for(const it of w.items){const j=JUMP[it.ex];if(!j)continue;for(const s of it.sets){const d=+s.d;if(s.done===false||!d)continue;
   const v=d*j[1]*j[2]/S.ht;if(!b||v>b.v)b={v,ex:it.ex,d}}}
  if(!b)return null;return {r:Math.max(0,1+(b.v-1)*2.5),b,n:exName(b.ex)}}
-const calNeed=x=>{const u=calN('u',x);if(u<1){const n=Math.max(1,Math.ceil(calN('p',x)));return n+' push-up'+(n>1?'s':'')}
- if(u<=35){const n=Math.ceil(u-1e-9);return n+' pull-up'+(n>1?'s':'')}return S.bw?'1 pull-up +'+r5((1+u/30)/(1+1/30)*S.bw-S.bw)+' lb':Math.ceil(u)+' pull-ups'};
+const reps=(k,x)=>Math.max(1,Math.ceil(calN(k,x)-1e-6));
+const calDet=x=>CALG.map(([k,,s])=>reps(k,x)+'\u00a0'+s).join(' · ');
+/* which movements to raise, and to how many reps, to reach an average of x: the weakest come up first */
+const calUp=(x,R)=>{const v=CALG.map(([k])=>R&&R.g[k]?R.g[k].v:0).sort((a,b)=>a-b);let L=3*x-v[1]-v[2];if(L>v[1])L=(3*x-v[2])/2;if(L>v[2])L=x;
+ return CALG.filter(([k])=>!(R&&R.g[k]&&R.g[k].v>=L-1e-9)).map(([k,n,s])=>({n:reps(k,L),w:n+(reps(k,L)>1?'s':''),s}))};
+const andList=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+const calSet=b=>`${esc(exName(b.ex))} ${b.r} rep${b.r>1?'s':''}${b.w?' +'+b.w+' lb':''}`;
 const plyNeed=(x,short)=>{if(!S.ht)return '';const s=1+(x-1)/2.5,br=Math.ceil(s*S.ht),bx=Math.ceil(s*S.ht/2.8);return short?br+' in broad':`${br} in broad jump or ${bx} in box jump`};
 const STY=[
  {k:'w',n:'Weightlifting',get:()=>power(),det:x=>S.bw?r5(x*S.bw).toLocaleString()+' lb':'',
   need:(x,R)=>`Add about <b>${Math.max(5,Math.ceil((x*S.bw-R.e)/5)*5)} lb</b> to your max to pass them.`,go:(x,R)=>Math.max(5,Math.ceil((x*S.bw-R.e)/5)*5)+' lb to go',
   me:R=>`${R.n} est. max ${r5(R.e)} lb`,how:R=>`${r5(R.e)} lb ${R.n.toLowerCase()} ÷ ${S.bw} lb bodyweight (from your log)`},
- {k:'k',n:'Calisthenics',get:calPower,det:calNeed,need:x=>`To pass them: about <b>${calNeed(x)}</b> in one set.`,go:x=>'≈ '+calNeed(x),
-  me:R=>`${R.n}: ${R.b.r} rep${R.b.r>1?'s':''}${R.b.w?' +'+R.b.w+' lb':''}`,how:R=>`Best set: ${esc(R.n)}, ${R.b.r} rep${R.b.r>1?'s':''} ${R.b.w?'with '+R.b.w+' lb added':'at bodyweight'} (${S.bw} lb)`},
+ {k:'k',n:'Calisthenics',get:calPower,det:calDet,need:(x,R)=>`To pass them, get up to about <b>${andList(calUp(x,R).map(o=>o.n+' '+o.w))}</b>, each in one set.`,go:(x,R)=>calUp(x,R).map(o=>o.n+' '+(o.s==='dip'?o.w:o.s+'-ups')).join(', '),
+  me:R=>CALG.map(([k,,s])=>`${R.g[k]?R.g[k].v.toFixed(2):'0'} ${s}`).join(' · '),
+  how:R=>`The average of your best sets:</p><ul class="c3">${CALG.map(([k,n])=>`<li><b>${n[0].toUpperCase()+n.slice(1)}s</b><span>${R.g[k]?calSet(R.g[k]):'Not logged yet'}</span><b>${R.g[k]?R.g[k].v.toFixed(2):'0'}×</b></li>`).join('')}</ul><p style="margin:4px 0">`},
  {k:'p',n:'Plyometrics',get:plyPower,det:x=>plyNeed(x,1),need:x=>`To pass them: about <b>${plyNeed(x)}</b>.`,go:x=>plyNeed(x,1),
   me:R=>`${R.n}: ${R.b.d} in`,how:R=>`Best jump: ${esc(R.n)}, ${R.b.d} in, and you're ${fmtHt(S.ht)} tall`}];
 function powerMax(){let m=null;for(const sk of STY){const R=sk.get();if(R&&(!m||R.r>m.R.r))m={R,sk}}return m||{R:null,sk:STY[0]}}
@@ -1757,13 +1767,13 @@ function vHeroes(){
   <li><b>Log your best lift.</b> Your strongest logged bench press, squat, deadlift or overhead press counts. Everyone starts at zero.</li>
   <li><b>See your power level.</b> Your estimated max divided by your bodyweight. Each character has a number like this. Every character is a mystery until you pass their number. Then they're revealed and their comic cover becomes your app background.</li>`,
   k:`<li><b>Enter your bodyweight.</b>${bwCard().replace('Your bodyweight','Weight')}</li>
-  <li><b>Log push-ups, pull-ups or dips.</b> Reps at bodyweight count. If you wear a vest or a dip belt, type the added weight in the weight box. Harder versions (archer, one-arm, ring dips, planche…) count for more.</li>
-  <li><b>See your power level.</b> Your best set becomes how much you move compared to your bodyweight, on the same scale as the weightlifting ladder. Pass a character's number to reveal them.</li>`,
+  <li><b>Log pull-ups, dips and push-ups.</b> You need all three: one you haven't logged counts as zero. Reps at bodyweight count. If you wear a vest or a dip belt, type the added weight in the weight box. Harder versions (archer, one-arm, ring dips, planche…) count for more.</li>
+  <li><b>See your power level.</b> Your best set of each gets a score on the same scale as the weightlifting ladder, and your power level is the average of the three. Pass a character's number to reveal them.</li>`,
   p:`<li><b>Enter your height.</b>${htCard()}</li>
   <li><b>Log a box jump or broad jump.</b> Type the box height or how far you jumped, in inches. Single-leg box jumps count for more.</li>
   <li><b>See your power level.</b> Your best jump compared to your height, on the same scale as the other ladders. Pass a character's number to reveal them.</li>`};
  const ZERO={w:`${S.bw?'Log a bench press, squat, deadlift or overhead press':'Enter your bodyweight and log a bench press, squat, deadlift or overhead press'} to get ranked.`,
-  k:`${S.bw?'Log a set of push-ups, pull-ups or dips':'Enter your bodyweight and log a set of push-ups, pull-ups or dips'} to get ranked.`,
+  k:`${S.bw?'Log pull-ups, dips and push-ups':'Enter your bodyweight and log pull-ups, dips and push-ups'} to get ranked.`,
   p:`${S.ht?'Log a box jump or broad jump':'Enter your height and log a box jump or broad jump'} to get ranked.`};
  return `${tabs} <div class="card" style="margin-bottom:16px"><h2 style="margin-bottom:12px">How ${sk.k==='w'?'character':sk.n.toLowerCase()} ranks work</h2>
  <ol class="how">${HOW[sk.k]}
