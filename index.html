@@ -1438,7 +1438,7 @@ const routine=id=>S.routines.find(r=>r.id===id);
 const hero=n=>HEROES.find(h=>h[0]===n);
 /* the unlocked character whose comic cover is the app background */
 /* every character belongs to one category, fixed here (the user sorted them); anyone not listed is weightlifting */
-const CATS0={k:["Ben Tennyson", "Hiccup", "Michelangelo", "Robin", "Ippo Makunouchi", "Batman", "Mamoru Takamura", "Inosuke Hashibira", "Tai Lung", "Maki Zenin", "Yuji Itadori", "Izuku Midoriya", "Satoru Gojo", "Spider-Man", "Gon Freecss", "Killua Zoldyck", "Stitch"],
+const CATS0={k:["Ben Tennyson", "Hiccup", "Michelangelo", "Robin", "Ippo Makunouchi", "Mamoru Takamura", "Inosuke Hashibira", "Tai Lung", "Maki Zenin", "Yuji Itadori", "Izuku Midoriya", "Satoru Gojo", "Spider-Man", "Gon Freecss", "Killua Zoldyck", "Stitch"],
  p:["Shaggy Rogers", "Rigby", "Tom", "Mordecai", "Bugs Bunny", "Dash Parr", "Sonic", "Scooby-Doo", "Starfire"]};
 const catOf=h=>CATS0.k.includes(h[0])?'k':CATS0.p.includes(h[0])?'p':'w';
 const poolOf=k=>HEROES.filter(h=>catOf(h)===k);
