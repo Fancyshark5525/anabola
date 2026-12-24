@@ -227,11 +227,6 @@ body.slim #gear{top:50%;transform:translateY(-50%)}
 .wd i{position:absolute;top:-11px;left:50%;transform:translateX(-50%) rotate(-4deg);background:var(--red);color:#fff;font:11px/1 Bangers,Impact,sans-serif;letter-spacing:.06em;padding:3px 5px 2px;border:2px solid var(--edge);font-style:normal;white-space:nowrap}
 .dlist{display:grid;gap:8px}.dopt{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;background:var(--card);border:2.5px solid var(--edge);box-shadow:3px 3px 0 var(--edge);color:var(--ink);text-align:left}
 .dopt.on{background:var(--yel);color:#111}
-.ccount{display:flex;flex-wrap:wrap;gap:6px 14px;margin-bottom:10px;position:sticky;top:0;z-index:1;background:var(--card);padding:6px 0}
-.clist{display:grid;gap:8px}.crow{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:center;padding:8px;border:2px solid var(--edge);border-radius:4px}
-.cseg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr) minmax(0,.8fr);gap:6px;margin-top:6px}.cseg button{min-height:44px;padding:0 4px;font-size:13px;background:var(--card);color:var(--ink);box-shadow:none;border:2px solid var(--edge)}
-.cseg .on{color:#111;font-weight:700}
-.cseg .ctw.on{background:#ffd23f}.cseg .ctk.on{background:#7fd3ff}.cseg .ctp.on{background:#9be38a}
 .cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
 .cchar{display:grid;justify-items:center;align-content:start;gap:3px;padding:8px 4px;background:var(--card);color:var(--ink);border:2.5px solid var(--edge);box-shadow:3px 3px 0 var(--edge);border-radius:4px;text-align:center}
 .cchar.cur{outline:3px solid var(--red);outline-offset:1px}.cchar b{font-size:13.5px;line-height:1.15}.cchar .small{font-size:11px;line-height:1.15}
@@ -1442,11 +1437,10 @@ const exName=i=>EX[i]?EX[i][0]:'Exercise';
 const routine=id=>S.routines.find(r=>r.id===id);
 const hero=n=>HEROES.find(h=>h[0]===n);
 /* the unlocked character whose comic cover is the app background */
-/* every character belongs to one category; S.cats holds the user's own choices on top of this starting split */
-const CATS0={k:['Shaggy Rogers','Ben Tennyson','Bugs Bunny','Michelangelo','Robin','Ippo Makunouchi','Batman','Mamoru Takamura','Tai Lung','Maki Zenin','Izuku Midoriya','Satoru Gojo','Gon Freecss'],
- p:['Rigby','Tom','Hiccup','Dash Parr','Sonic','Scooby-Doo','Perry the Platypus','Inosuke Hashibira','Rico','Yuji Itadori','Starfire','Spider-Man','Killua Zoldyck','Stitch']};
-const cat0=n=>CATS0.k.includes(n)?'k':CATS0.p.includes(n)?'p':'w';
-const catOf=h=>(S.cats&&S.cats[h[0]])||cat0(h[0]);
+/* every character belongs to one category, fixed here (the user sorted them); anyone not listed is weightlifting */
+const CATS0={k:["Ben Tennyson", "Hiccup", "Michelangelo", "Robin", "Ippo Makunouchi", "Batman", "Mamoru Takamura", "Inosuke Hashibira", "Tai Lung", "Maki Zenin", "Yuji Itadori", "Izuku Midoriya", "Satoru Gojo", "Spider-Man", "Gon Freecss", "Killua Zoldyck", "Stitch"],
+ p:["Shaggy Rogers", "Rigby", "Tom", "Mordecai", "Bugs Bunny", "Dash Parr", "Sonic", "Scooby-Doo", "Starfire"]};
+const catOf=h=>CATS0.k.includes(h[0])?'k':CATS0.p.includes(h[0])?'p':'w';
 const poolOf=k=>HEROES.filter(h=>catOf(h)===k);
 const unlocked=()=>{const r={};for(const x of STY){const v=x.get();r[x.k]=v?v.r:-1}return HEROES.filter(h=>h[2]<=r[catOf(h)])};
 function star(){const un=unlocked();let h;
@@ -1480,12 +1474,12 @@ function hud(){const el=$('hud');document.body.classList.toggle('today',view==='
  el.innerHTML=`<div class="bub">${h?`<b>${esc(h[5]||'')}</b> `:''}${esc(line)}</div>
  <div class="stats"><span>${R?R.r.toFixed(2)+'× power':'No power level yet'}</span><span>${un.length}/${HEROES.length} unlocked</span><span>${wk} workout${wk===1?'':'s'} this week</span></div>${meter}`}
 const topsBy=()=>{const t={},un=unlocked();for(const x of STY){const u=un.filter(h=>catOf(h)===x.k);t[x.k]=u.length?u[u.length-1][0]:''}return t};
-function checkUnlock(){const tops=topsBy(),ix=n=>HEROES.findIndex(h=>h[0]===n);if(!S.topUs){S.topUs=tops;return}
- const old=S.topUs,sk=STY.find(x=>tops[x.k]&&ix(tops[x.k])>ix(old[x.k])&&!(old[x.k]&&ix(old[x.k])<0));
- if(!sk){if(STY.some(x=>tops[x.k]!==old[x.k])){S.topUs=tops;saveS()}return}
+function checkUnlock(){const tops=topsBy(),ix=n=>HEROES.findIndex(h=>h[0]===n);if(!S.tops2){S.tops2=tops;ls.set('s',S);return}
+ const old=S.tops2,sk=STY.find(x=>tops[x.k]&&ix(tops[x.k])>ix(old[x.k])&&!(old[x.k]&&ix(old[x.k])<0));
+ if(!sk){if(STY.some(x=>tops[x.k]!==old[x.k])){S.tops2=tops;saveS()}return}
  if($('dlg').open)return;
  const h=hero(tops[sk.k]),n=poolOf(sk.k).filter(x=>ix(x[0])>ix(old[sk.k])&&ix(x[0])<=ix(h[0])).length;
- S.topUs={...old,[sk.k]:h[0]};S.newU=h[0];S.bgHero='';RB=h;saveS();
+ S.tops2={...old,[sk.k]:h[0]};S.newU=h[0];S.bgHero='';RB=h;saveS();
  openD(`<div class="unl">${COMIC.cover(h,{photo:picUrl(h)})}</div><h2 class="unlh">New ${sk.n.toLowerCase()} unlock!</h2>
   <p style="margin:0;text-align:center">${sk.k==='w'?'You out-lift':`Your ${sk.n.toLowerCase()} power level passed`} <b>${esc(h[0])}</b> from ${esc(h[1])} (${h[2]}×).${n>1?` That's ${n} characters unlocked at once.`:''} Their comic cover is now your app background.</p>
   <div class="row" style="justify-content:center"><button class="pri" data-act="close">Awesome</button><button data-act="goCol">See my collection</button></div>`)}
@@ -1748,18 +1742,7 @@ function colHTML(){const f=S.colF||'all',all=HEROES.filter(h=>UNL.has(h[0])),lis
  <div class="catrow" role="group" aria-label="Show characters from">${[['all','All',all.length,HEROES.length],...STY.map(x=>[x.k,x.n,all.filter(h=>catOf(h)===x.k).length,poolOf(x.k).length])].map(([k,n,c,t])=>`<button class="chip ${k===f?'on':''}" data-act="colF" data-k="${k}" aria-pressed="${k===f}">${n} <span class="mute small">${c}/${t}</span></button>`).join('')}</div>
  ${list.length?`<div class="cgrid">${list.map(h=>`<button class="cchar ${h===cur?'cur':''}" data-act="bgset" data-h="${esc(h[0])}" aria-label="${esc(h[0])}, ${TAG[catOf(h)]}. Use as background">${badge(h,72)}<b>${esc(h[0])}</b><span class="small mute2">${esc(h[1])}</span>
   <span class="ctags"><i class="ct ct${catOf(h)} on">${TAG[catOf(h)]}</i></span>${h===cur?'<span class="bgnow">Background</span>':''}</button>`).join('')}</div>`
- :`<p class="small mute2" style="margin:0">${f==='all'?'Nobody yet. Log a workout to unlock your first character.':'No '+esc(STY.find(x=>x.k===f).n.toLowerCase())+' unlocks yet.'}</p>`}
- <button class="pri" data-act="catOpen" style="margin-top:14px">Choose who goes where</button></section>`}
-const catCounts=()=>STY.map(x=>`<span><b>${poolOf(x.k).length}</b> ${TAG[x.k]}</span>`).join('');
-function catDlg(){const head=`<div class="row" style="justify-content:space-between;flex-wrap:nowrap;margin-bottom:10px"><h2>Who goes where?</h2><button class="ghost" data-act="fpclose">Close</button></div>`;
- $('fdlgIn').innerHTML=!S.catSeen&&UNL.size<HEROES.length?`${head}<p style="margin:0 0 12px"><b>Spoiler warning:</b> to let you choose, this list shows every character's name, including the ones you haven't unlocked. Their pictures stay hidden.</p>
-  <button class="pri" data-act="catShow">Show me the list</button>`
- :`${head}<p class="small mute2" style="margin:0 0 8px">Tap a category to move a character there. They can only be unlocked in that category, so moving one can lock or unlock it.</p>
-  <div class="ccount" id="catN" aria-live="polite">${catCounts()}</div>
-  <div class="clist">${HEROES.map(h=>`<div class="crow" role="group" aria-label="${esc(h[0])}">${badge(h,44)}<div><b>${esc(h[0])}</b> <span class="small mute2">${h[2]}×</span>
-   <div class="cseg">${STY.map(x=>`<button data-act="catSet" data-h="${esc(h[0])}" data-k="${x.k}" class="ct${x.k} ${catOf(h)===x.k?'on':''}" aria-pressed="${catOf(h)===x.k}">${TAG[x.k]}</button>`).join('')}</div></div></div>`).join('')}</div>
-  <button data-act="catReset" style="margin-top:12px">Back to the starting split</button>`;
- const d=$('fdlg');if(!d.open)d.showModal()}
+ :`<p class="small mute2" style="margin:0">${f==='all'?'Nobody yet. Log a workout to unlock your first character.':'No '+esc(STY.find(x=>x.k===f).n.toLowerCase())+' unlocks yet.'}</p>`}</section>`}
 function vHeroes(){
  const sk=STY.find(x=>x.k===S.rkSty)||STY[0],R=sk.get(),pool=poolOf(sk.k);
  const cur=star().h,beat=R?pool.filter(h=>h[2]<=R.r):[],next=R?pool.find(h=>h[2]>R.r):pool[0];
@@ -1788,7 +1771,7 @@ function vHeroes(){
  </ol></div>
  <section class="hero" style="grid-template-columns:1fr"><div class="card you"><div class="small" style="opacity:.85">Your ${sk.n.toLowerCase()} power level</div>
  ${R?`<div class="big">${R.r.toFixed(2)}×</div><p style="margin:4px 0">${sk.how(R)}</p>
- <p style="margin:0">You ${sk.k==='w'?'out-lift':'beat'} <b>${beat.length}</b> of ${pool.length} ${sk.n.toLowerCase()} characters.${!pool.length?' Nobody is in this category yet. Use “Choose who goes where” below to add some.':next?` Next up: a <b>mystery character</b> at ${next[2]}×. ${sk.need(next[2],R)}`:' You beat everyone. Plus Ultra.'}</p>
+ <p style="margin:0">You ${sk.k==='w'?'out-lift':'beat'} <b>${beat.length}</b> of ${pool.length} ${sk.n.toLowerCase()} characters.${next?` Next up: a <b>mystery character</b> at ${next[2]}×. ${sk.need(next[2],R)}`:' You beat everyone. Plus Ultra.'}</p>
  <p style="margin:10px 0 0" class="row"><button style="background:#fff;color:var(--blue)" data-act="jump">Show me on the ladder</button>${S.bgHero&&!S.bgRand?'<button style="background:var(--yel);color:#111" data-act="bgauto">Background: newest unlock</button>':''}<button style="background:var(--yel);color:#111" data-act="bgrand" aria-pressed="${!!S.bgRand}">🔀 Random background: ${S.bgRand?'On':'Off'}</button>${S.bgRand?'<button style="background:#fff;color:var(--blue)" data-act="shuffle">Shuffle now</button>':''}</p>`:`<h2>Power level: zero</h2><p>${ZERO[sk.k]} Your first unlock is waiting.</p>`}
  </section>
  ${colHTML()}
@@ -2141,11 +2124,6 @@ document.addEventListener('click',e=>{
  case 'goRanks':$('dlg').close();location.hash='heroes';break;
  case 'bgset':S.bgHero=b.dataset.h;S.bgRand=false;saveS();render();break;
  case 'bgauto':S.bgHero='';saveS();render();break;
- case 'catOpen':catDlg();break;
- case 'catShow':S.catSeen=1;saveS();catDlg();break;
- case 'catSet':{const n=b.dataset.h,k=b.dataset.k;S.cats={...(S.cats||{})};if(k===cat0(n))delete S.cats[n];else S.cats[n]=k;S.topUs=topsBy();saveS();
-  b.parentElement.querySelectorAll('button').forEach(x=>{const o=x===b;x.classList.toggle('on',o);x.setAttribute('aria-pressed',o)});$('catN').innerHTML=catCounts();render();break}
- case 'catReset':S.cats={};S.topUs=topsBy();saveS();render();catDlg();break;
  case 'colF':S.colF=b.dataset.k;saveS();render();setTimeout(()=>$('col')?.scrollIntoView({block:'start'}),0);break;
  case 'goCol':$('dlg').close();location.hash='#heroes';setTimeout(()=>$('col')?.scrollIntoView({block:'start'}),60);break;
  case 'rkSty':S.rkSty=b.dataset.k;saveS();render();break;
@@ -2250,7 +2228,7 @@ async function connect(){
   const id=await u.id();if(!id)return;db=d;uidv=id;
   const snap=await db.doc('data/users/'+id+'/main').get();
   let stale=false;
-  if(snap.exists){let d=JSON.parse(JSON.stringify(snap.data()));if(d.fresh!==FRESH){stale=true;d=wipe(d);for(const k of ['test','shows','topU','bgHero'])delete S[k];db.doc('data/users/'+id+'/main').set(JSON.parse(JSON.stringify(Object.assign({},S,d)))).catch(()=>{})}S=Object.assign(S,d);ls.set('s',S)}
+  if(snap.exists){let d=JSON.parse(JSON.stringify(snap.data()));if(d.fresh!==FRESH){stale=true;d=wipe(d);for(const k of ['test','shows','topU','bgHero'])delete S[k];db.doc('data/users/'+id+'/main').set(JSON.parse(JSON.stringify(Object.assign({},S,d)))).catch(()=>{})}S=Object.assign(S,d);if(!d.tops2)delete S.tops2;ls.set('s',S)}
   else if(!snap.metadata?.fromCache&&(S.routines.length||W.length))saveS();
   const ws=await db.collection('data/users/'+id+'/lists/workouts').get();
   if(stale&&ws.docs.length){for(const x of ws.docs)db.doc('data/users/'+id+'/lists/workouts/'+x.id).delete().catch(()=>{})}
