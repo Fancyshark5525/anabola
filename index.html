@@ -227,6 +227,11 @@ body.slim #gear{top:50%;transform:translateY(-50%)}
 .wd i{position:absolute;top:-11px;left:50%;transform:translateX(-50%) rotate(-4deg);background:var(--red);color:#fff;font:11px/1 Bangers,Impact,sans-serif;letter-spacing:.06em;padding:3px 5px 2px;border:2px solid var(--edge);font-style:normal;white-space:nowrap}
 .dlist{display:grid;gap:8px}.dopt{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;background:var(--card);border:2.5px solid var(--edge);box-shadow:3px 3px 0 var(--edge);color:var(--ink);text-align:left}
 .dopt.on{background:var(--yel);color:#111}
+.ccount{display:flex;flex-wrap:wrap;gap:6px 14px;margin-bottom:10px;position:sticky;top:0;z-index:1;background:var(--card);padding:6px 0}
+.clist{display:grid;gap:8px}.crow{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:center;padding:8px;border:2px solid var(--edge);border-radius:4px}
+.cseg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr) minmax(0,.8fr);gap:6px;margin-top:6px}.cseg button{min-height:44px;padding:0 4px;font-size:13px;background:var(--card);color:var(--ink);box-shadow:none;border:2px solid var(--edge)}
+.cseg .on{color:#111;font-weight:700}
+.cseg .ctw.on{background:#ffd23f}.cseg .ctk.on{background:#7fd3ff}.cseg .ctp.on{background:#9be38a}
 .cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
 .cchar{display:grid;justify-items:center;align-content:start;gap:3px;padding:8px 4px;background:var(--card);color:var(--ink);border:2.5px solid var(--edge);box-shadow:3px 3px 0 var(--edge);border-radius:4px;text-align:center}
 .cchar.cur{outline:3px solid var(--red);outline-offset:1px}.cchar b{font-size:13.5px;line-height:1.15}.cchar .small{font-size:11px;line-height:1.15}
@@ -1437,9 +1442,16 @@ const exName=i=>EX[i]?EX[i][0]:'Exercise';
 const routine=id=>S.routines.find(r=>r.id===id);
 const hero=n=>HEROES.find(h=>h[0]===n);
 /* the unlocked character whose comic cover is the app background */
-function star(){const R=powerMax().R,un=R?HEROES.filter(h=>h[2]<=R.r):[];let h;
+/* every character belongs to one category; S.cats holds the user's own choices on top of this starting split */
+const CATS0={k:['Shaggy Rogers','Ben Tennyson','Bugs Bunny','Michelangelo','Robin','Ippo Makunouchi','Batman','Mamoru Takamura','Tai Lung','Maki Zenin','Izuku Midoriya','Satoru Gojo','Gon Freecss'],
+ p:['Rigby','Tom','Hiccup','Dash Parr','Sonic','Scooby-Doo','Perry the Platypus','Inosuke Hashibira','Rico','Yuji Itadori','Starfire','Spider-Man','Killua Zoldyck','Stitch']};
+const cat0=n=>CATS0.k.includes(n)?'k':CATS0.p.includes(n)?'p':'w';
+const catOf=h=>(S.cats&&S.cats[h[0]])||cat0(h[0]);
+const poolOf=k=>HEROES.filter(h=>catOf(h)===k);
+const unlocked=()=>{const r={};for(const x of STY){const v=x.get();r[x.k]=v?v.r:-1}return HEROES.filter(h=>h[2]<=r[catOf(h)])};
+function star(){const un=unlocked();let h;
  if(S.bgRand&&un.length){if(!RB||!un.includes(RB))RB=un[Math.floor(Math.random()*un.length)];h=RB}
- else{h=S.bgHero&&un.find(x=>x[0]===S.bgHero);if(!h)h=un[un.length-1]}return {h,un}}
+ else{h=S.bgHero&&un.find(x=>x[0]===S.bgHero);if(!h)h=un.find(x=>x[0]===S.newU)||un[un.length-1]}return {h,un}}
 function shuffleBg(){const {un}=star();if(!un.length)return;const o=un.filter(x=>x!==RB);RB=(o.length?o:un)[Math.floor(Math.random()*(o.length||un.length))]}
 const applyTheme=()=>{const t=S.theme||'light',r=document.documentElement;if(t==='auto')delete r.dataset.theme;else r.dataset.theme=t};
 /* the tab bar takes the colours of the character on the background */
@@ -1461,28 +1473,22 @@ function hud(){const el=$('hud');document.body.classList.toggle('today',view==='
  let line;
  if(A){let d=0,n=0;for(const it of A.items)for(const x of it.sets){n++;if(x.done)d++}line=d>=n&&n?'Every set done. Hit Finish!':`${d} of ${n} sets done. Keep pushing!`}
  else if(r)line=`Today's mission: ${r.name}. Let's go!`;else line=W.length||R?'No plan today. A quick workout still counts!':'Log a workout to start unlocking heroes!';
- const nxt=R?HEROES.find(x=>x[2]>R.r):HEROES[0],prev=un[un.length-1];
- let meter='';if(R&&nxt){const lo=prev?prev[2]:0,pc=Math.max(4,Math.min(100,(R.r-lo)/(nxt[2]-lo)*100));
-  meter=`<div class="meter"><div class="mt"><span>Next unlock: <b>Mystery hero</b></span><span>${PM.sk.go(nxt[2],R)}</span></div><div class="mb"><i style="width:${pc.toFixed(0)}%"></i></div></div>`}
- else if(R)meter=`<div class="meter"><div class="mt"><b>Every hero unlocked!</b></div></div>`;
+ let best=null;for(const sk of STY){const Q=sk.get();if(!Q)continue;const pool=poolOf(sk.k),nx=pool.find(x=>x[2]>Q.r);if(!nx)continue;
+  const lo=Math.max(0,...pool.filter(x=>x[2]<=Q.r).map(x=>x[2])),pc=(Q.r-lo)/(nx[2]-lo)*100;if(!best||pc>best.pc)best={pc,go:sk.go(nx[2],Q)}}
+ let meter='';if(best)meter=`<div class="meter"><div class="mt"><span>Next unlock: <b>Mystery hero</b></span><span>${best.go}</span></div><div class="mb"><i style="width:${Math.max(4,Math.min(100,best.pc)).toFixed(0)}%"></i></div></div>`;
+ else if(un.length===HEROES.length)meter=`<div class="meter"><div class="mt"><b>Every hero unlocked!</b></div></div>`;
  el.innerHTML=`<div class="bub">${h?`<b>${esc(h[5]||'')}</b> `:''}${esc(line)}</div>
  <div class="stats"><span>${R?R.r.toFixed(2)+'× power':'No power level yet'}</span><span>${un.length}/${HEROES.length} unlocked</span><span>${wk} workout${wk===1?'':'s'} this week</span></div>${meter}`}
-const topsBy=()=>{const t={};for(const sk of STY){const R=sk.get(),u=R?HEROES.filter(h=>h[2]<=R.r):[];t[sk.k]=u.length?u[u.length-1][0]:''}return t};
-function checkUnlock(){const tops=topsBy();if(!S.topUs){S.topUs=tops;saveS()}
- const up=STY.find(x=>tops[x.k]&&HEROES.findIndex(h=>h[0]===tops[x.k])>HEROES.findIndex(h=>h[0]===S.topUs[x.k]));
- const {un}=star(),top=un[un.length-1];
- if(!top||S.topU===top[0]){if(up){const h=HEROES.find(x=>x[0]===tops[up.k]);S.topUs=tops;saveS();
-   if(!$('dlg').open)openD(`<div class="unl">${COMIC.cover(h,{photo:picUrl(h)})}</div><h2 class="unlh">New ${up.n.toLowerCase()} unlock!</h2>
-   <p style="margin:0;text-align:center">Your ${up.n.toLowerCase()} power level passed <b>${esc(h[0])}</b> from ${esc(h[1])} (${h[2]}×). They're now in your collection for ${up.n.toLowerCase()} too.</p>
-   <div class="row" style="justify-content:center"><button class="pri" data-act="close">Awesome</button><button data-act="goCol">See my collection</button></div>`)}
-  else if(JSON.stringify(tops)!==JSON.stringify(S.topUs)){S.topUs=tops;saveS()}return}
- S.topUs=tops;
- const old=S.topU,was=HEROES.findIndex(x=>x[0]===old),now=HEROES.indexOf(top);S.topU=top[0];saveS();
- if(old&&was<0)return; /* last unlock was a character that has since been removed */
- if(now>was&&!$('dlg').open){const n=now-was;S.bgHero='';RB=top;saveS();
-  openD(`<div class="unl">${COMIC.cover(top,{photo:picUrl(top)})}</div><h2 class="unlh">New unlock!</h2>
-  <p style="margin:0;text-align:center">${(()=>{const sk=STY.find(x=>tops[x.k]===top[0])||powerMax().sk;return sk.k==='w'?`You out-lift <b>${esc(top[0])}</b> from ${esc(top[1])} (${top[2]}× bodyweight).`:`Your ${sk.n.toLowerCase()} power level passed <b>${esc(top[0])}</b> from ${esc(top[1])} (${top[2]}×).`})()}${n>1?` That's ${n} characters unlocked at once.`:''} Their comic cover is now your app background.</p>
-  <div class="row" style="justify-content:center"><button class="pri" data-act="close">Awesome</button><button data-act="goCol">See my collection</button></div>`)}}
+const topsBy=()=>{const t={},un=unlocked();for(const x of STY){const u=un.filter(h=>catOf(h)===x.k);t[x.k]=u.length?u[u.length-1][0]:''}return t};
+function checkUnlock(){const tops=topsBy(),ix=n=>HEROES.findIndex(h=>h[0]===n);if(!S.topUs){S.topUs=tops;return}
+ const old=S.topUs,sk=STY.find(x=>tops[x.k]&&ix(tops[x.k])>ix(old[x.k])&&!(old[x.k]&&ix(old[x.k])<0));
+ if(!sk){if(STY.some(x=>tops[x.k]!==old[x.k])){S.topUs=tops;saveS()}return}
+ if($('dlg').open)return;
+ const h=hero(tops[sk.k]),n=poolOf(sk.k).filter(x=>ix(x[0])>ix(old[sk.k])&&ix(x[0])<=ix(h[0])).length;
+ S.topUs={...old,[sk.k]:h[0]};S.newU=h[0];S.bgHero='';RB=h;saveS();
+ openD(`<div class="unl">${COMIC.cover(h,{photo:picUrl(h)})}</div><h2 class="unlh">New ${sk.n.toLowerCase()} unlock!</h2>
+  <p style="margin:0;text-align:center">${sk.k==='w'?'You out-lift':`Your ${sk.n.toLowerCase()} power level passed`} <b>${esc(h[0])}</b> from ${esc(h[1])} (${h[2]}×).${n>1?` That's ${n} characters unlocked at once.`:''} Their comic cover is now your app background.</p>
+  <div class="row" style="justify-content:center"><button class="pri" data-act="close">Awesome</button><button data-act="goCol">See my collection</button></div>`)}
 const barOf=()=>BARS.find(b=>b[0]===S.barId)||BARS[0];
 /* each character's catchphrase, shown on the "Now starring" tag */
 const CATCH={"Shaggy Rogers": "Zoinks, Scoob! Like, you're strong, man!", "Rigby": "Ooooh! Dude, that's awesome!", "Tom": "Yeeeowww!", "Patrick Star": "Is mayonnaise an instrument?", "Ben Tennyson": "It's hero time!", "Peter Griffin": "Hehehehe. Freakin' sweet!", "Hiccup": "Come on, bud, let's fly!", "Jack Sparrow": "Why is the rum always gone? Savvy?", "Mordecai": "Hm hm hm hm! Dude, yes!", "Bugs Bunny": "Eh, what's up, doc?", "Dash Parr": "Too fast for you!", "Sonic": "Gotta go fast!", "Scooby-Doo": "Ruh-roh! Scooby-Dooby-Doo!", "Buford": "Nerd!", "Muscle Man": "Whooo! You know who else lifts? My mom!", "Michelangelo": "Cowabunga, dude!", "Perry the Platypus": "Grrrrrrrr.", "Robin": "Titans, go!", "Ippo Makunouchi": "Dempsey roll!", "Alex the Lion": "Roar! I'm the king of New York!", "Raphael": "Booyah! Raph is here!", "Batman": "I'm Batman.", "Mamoru Takamura": "I'm the champ!", "Inosuke Hashibira": "Pig assault! Charge!", "Larry the Lobster": "Who's ready to pump some iron?", "Stoick the Vast": "For Berk!", "Shrek": "Ogres are like onions!", "Rico": "Kaboom!", "Mater": "Dad-gum! Tow Mater at your service!", "Skips": "Skips is here.", "Tai Lung": "I am the Dragon Warrior!", "Maki Zenin": "I'll smash them all.", "Yuji Itadori": "Black Flash!", "Aoi Todo": "What kind of women are you into?", "Izuku Midoriya": "Detroit Smash!", "Satoru Gojo": "Don't worry. I'm the strongest.", "Starfire": "Starbolt! Glorious!", "Spider-Man": "Your friendly neighborhood Spider-Man!", "All Might": "I am here! Plus Ultra!", "Sully": "Raaawr! Kitty!", "Gon Freecss": "Jajanken! Rock!", "Killua Zoldyck": "Godspeed!", "Stitch": "Ohana means family!"};
@@ -1735,24 +1741,34 @@ function drawChart(){
  `<text x="40" y="${h-6}">${esc(p[0].d)}</text><text x="${w-10}" y="${h-6}" text-anchor="end">${esc(p[p.length-1].d)}</text>`;
 }
 const chartRO=new ResizeObserver(()=>drawChart());
-function colHTML(){const RS=Object.fromEntries(STY.map(x=>[x.k,x.get()])),inS=(h,k)=>RS[k]&&h[2]<=RS[k].r;
- const f=S.colF||'all',all=HEROES.filter(h=>UNL.has(h[0])),list=[...(f==='all'?all:all.filter(h=>inS(h,f)))].reverse(),cur=star().h;
- const TAG={w:'Lifting',k:'Calisthenics',p:'Plyo'};
+const TAG={w:'Lifting',k:'Calisthenics',p:'Plyo'};
+function colHTML(){const f=S.colF||'all',all=HEROES.filter(h=>UNL.has(h[0])),list=(f==='all'?all:all.filter(h=>catOf(h)===f)).reverse(),cur=star().h;
  return `<section id="col" class="card colc" style="margin-bottom:16px"><h2 style="margin-bottom:6px">Your collection</h2>
- <p class="small mute2" style="margin:0 0 10px">${all.length} of ${HEROES.length} characters unlocked. Each tag shows a category you've beaten them in.</p>
- <div class="catrow" role="group" aria-label="Show characters from">${[['all','All',all.length],...STY.map(x=>[x.k,x.n,HEROES.filter(h=>inS(h,x.k)).length])].map(([k,n,c])=>`<button class="chip ${k===f?'on':''}" data-act="colF" data-k="${k}" aria-pressed="${k===f}">${n} <span class="mute small">${c}</span></button>`).join('')}</div>
- ${list.length?`<div class="cgrid">${list.map(h=>`<button class="cchar ${h===cur?'cur':''}" data-act="bgset" data-h="${esc(h[0])}" aria-label="${esc(h[0])}, unlocked in ${STY.filter(x=>inS(h,x.k)).map(x=>x.n).join(', ')}. Use as background">${badge(h,72)}<b>${esc(h[0])}</b><span class="small mute2">${esc(h[1])}</span>
-  <span class="ctags">${STY.map(x=>`<i class="ct ct${x.k} ${inS(h,x.k)?'on':''}">${inS(h,x.k)?'✓ ':''}${TAG[x.k]}</i>`).join('')}</span>${h===cur?'<span class="bgnow">Background</span>':''}</button>`).join('')}</div>`
- :`<p class="small mute2" style="margin:0">${f==='all'?'Nobody yet. Log a workout to unlock your first character.':'No '+esc(STY.find(x=>x.k===f).n.toLowerCase())+' unlocks yet.'}</p>`}</section>`}
+ <p class="small mute2" style="margin:0 0 10px">${all.length} of ${HEROES.length} characters unlocked. Each one belongs to a single category and can only be unlocked there.</p>
+ <div class="catrow" role="group" aria-label="Show characters from">${[['all','All',all.length,HEROES.length],...STY.map(x=>[x.k,x.n,all.filter(h=>catOf(h)===x.k).length,poolOf(x.k).length])].map(([k,n,c,t])=>`<button class="chip ${k===f?'on':''}" data-act="colF" data-k="${k}" aria-pressed="${k===f}">${n} <span class="mute small">${c}/${t}</span></button>`).join('')}</div>
+ ${list.length?`<div class="cgrid">${list.map(h=>`<button class="cchar ${h===cur?'cur':''}" data-act="bgset" data-h="${esc(h[0])}" aria-label="${esc(h[0])}, ${TAG[catOf(h)]}. Use as background">${badge(h,72)}<b>${esc(h[0])}</b><span class="small mute2">${esc(h[1])}</span>
+  <span class="ctags"><i class="ct ct${catOf(h)} on">${TAG[catOf(h)]}</i></span>${h===cur?'<span class="bgnow">Background</span>':''}</button>`).join('')}</div>`
+ :`<p class="small mute2" style="margin:0">${f==='all'?'Nobody yet. Log a workout to unlock your first character.':'No '+esc(STY.find(x=>x.k===f).n.toLowerCase())+' unlocks yet.'}</p>`}
+ <button class="pri" data-act="catOpen" style="margin-top:14px">Choose who goes where</button></section>`}
+const catCounts=()=>STY.map(x=>`<span><b>${poolOf(x.k).length}</b> ${TAG[x.k]}</span>`).join('');
+function catDlg(){const head=`<div class="row" style="justify-content:space-between;flex-wrap:nowrap;margin-bottom:10px"><h2>Who goes where?</h2><button class="ghost" data-act="fpclose">Close</button></div>`;
+ $('fdlgIn').innerHTML=!S.catSeen&&UNL.size<HEROES.length?`${head}<p style="margin:0 0 12px"><b>Spoiler warning:</b> to let you choose, this list shows every character's name, including the ones you haven't unlocked. Their pictures stay hidden.</p>
+  <button class="pri" data-act="catShow">Show me the list</button>`
+ :`${head}<p class="small mute2" style="margin:0 0 8px">Tap a category to move a character there. They can only be unlocked in that category, so moving one can lock or unlock it.</p>
+  <div class="ccount" id="catN" aria-live="polite">${catCounts()}</div>
+  <div class="clist">${HEROES.map(h=>`<div class="crow" role="group" aria-label="${esc(h[0])}">${badge(h,44)}<div><b>${esc(h[0])}</b> <span class="small mute2">${h[2]}×</span>
+   <div class="cseg">${STY.map(x=>`<button data-act="catSet" data-h="${esc(h[0])}" data-k="${x.k}" class="ct${x.k} ${catOf(h)===x.k?'on':''}" aria-pressed="${catOf(h)===x.k}">${TAG[x.k]}</button>`).join('')}</div></div></div>`).join('')}</div>
+  <button data-act="catReset" style="margin-top:12px">Back to the starting split</button>`;
+ const d=$('fdlg');if(!d.open)d.showModal()}
 function vHeroes(){
- const sk=STY.find(x=>x.k===S.rkSty)||STY[0],R=sk.get(),pool=HEROES;
+ const sk=STY.find(x=>x.k===S.rkSty)||STY[0],R=sk.get(),pool=poolOf(sk.k);
  const cur=star().h,beat=R?pool.filter(h=>h[2]<=R.r):[],next=R?pool.find(h=>h[2]>R.r):pool[0];
  const rows=[...pool].reverse();let meAt=R?rows.findIndex(h=>h[2]<=R.r):-1;if(R&&meAt<0)meAt=rows.length;
  const me=R?`<div class="rung me" id="meRow"><svg class="badge" width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" fill="#e5322d"/><text x="32" y="41" text-anchor="middle" font-family="Bangers,Impact,sans-serif" font-size="24" style="fill:#fff">YOU</text></svg><div><b>You</b><div class="small mute">${esc(sk.me(R))}</div></div><div style="text-align:right"><b>${R.r.toFixed(2)}×</b></div></div>`:'';
  const lockedRung=h=>`<div class="rung lock ${h===next?'next':''}">${MYST(64)}<div><b>???</b><div class="small mute">${h===next?'Your next unlock · ':''}Mystery character. Beat ${h[2]}× to reveal.</div></div><div style="text-align:right"><b>${h[2]}×</b><div class="small mute">${S.bw?r5(h[2]*S.bw).toLocaleString()+' lb':''}</div></div></div>`;
  const lockPanel=h=>`<div class="lpanel ${h===next?'next':''}" role="img" aria-label="${h===next?'Your next unlock: a ':'A '}mystery character. Beat ${h[2]}× to reveal${sk.det(h[2])?', about '+sk.det(h[2]):''}.">${h===next?'<i>NEXT!</i>':''}<svg viewBox="0 0 60 64" aria-hidden="true"><path d="M30 6c7 0 12 5 12 12s-5 12-12 12-12-5-12-12S23 6 30 6zM8 64c0-15 10-26 22-26s22 11 22 26z" class="sil"/><text x="30" y="27" text-anchor="middle" class="q">?</text></svg><b>${h[2]}×</b>${sk.det(h[2])?`<span>${sk.det(h[2])}</span>`:''}</div>`;
  const here=h=>R&&h[2]<=R.r;
- const rung=h=>!UNL.has(h[0])?lockedRung(h):`<div class="rung ${here(h)?'beat':'else'}"><button class="pic" data-act="pic" data-h="${esc(h[0])}" aria-label="Change the picture of ${esc(h[0])}">${badge(h)}<span>Change</span></button><div><b>${esc(h[0])}</b><div class="small mute">${esc(h[1])} · ${here(h)?'unlocked':'unlocked in another style, not beaten here yet'}</div>${h===cur?'<span class="bgnow">On your background</span>':`<button class="bgb" data-act="bgset" data-h="${esc(h[0])}">Use as background</button>`}<div class="row" style="gap:6px">${BUILTIN[h[0]]&&BUILTIN[h[0]].length>1&&!(S.pics&&S.pics[h[0]])?`<button class="bgb" data-act="altPic" data-h="${esc(h[0])}">Switch picture</button>`:''}</div></div><div style="text-align:right"><b>${h[2]}×</b><div class="small mute">${sk.det(h[2])}</div></div></div>`;
+ const rung=h=>!UNL.has(h[0])?lockedRung(h):`<div class="rung ${here(h)?'beat':'else'}"><button class="pic" data-act="pic" data-h="${esc(h[0])}" aria-label="Change the picture of ${esc(h[0])}">${badge(h)}<span>Change</span></button><div><b>${esc(h[0])}</b><div class="small mute">${esc(h[1])} · ${'unlocked'}</div>${h===cur?'<span class="bgnow">On your background</span>':`<button class="bgb" data-act="bgset" data-h="${esc(h[0])}">Use as background</button>`}<div class="row" style="gap:6px">${BUILTIN[h[0]]&&BUILTIN[h[0]].length>1&&!(S.pics&&S.pics[h[0]])?`<button class="bgb" data-act="altPic" data-h="${esc(h[0])}">Switch picture</button>`:''}</div></div><div style="text-align:right"><b>${h[2]}×</b><div class="small mute">${sk.det(h[2])}</div></div></div>`;
  const tabs=`<div class="catrow rktabs" role="group" aria-label="Ranking style">${STY.map(x=>{const r=x.get();return `<button class="chip ${x===sk?'on':''}" data-act="rkSty" data-k="${x.k}" aria-pressed="${x===sk}">${x.n} <span class="mute small">${r?r.r.toFixed(2)+'×':'—'}</span></button>`}).join('')}</div>`;
  const HOW={w:`<li><b>Enter your bodyweight.</b>${bwCard().replace('Your bodyweight','Weight')}</li>
   <li><b>Log your best lift.</b> Your strongest logged bench press, squat, deadlift or overhead press counts. Everyone starts at zero.</li>
@@ -1772,7 +1788,7 @@ function vHeroes(){
  </ol></div>
  <section class="hero" style="grid-template-columns:1fr"><div class="card you"><div class="small" style="opacity:.85">Your ${sk.n.toLowerCase()} power level</div>
  ${R?`<div class="big">${R.r.toFixed(2)}×</div><p style="margin:4px 0">${sk.how(R)}</p>
- <p style="margin:0">You ${sk.k==='w'?'out-lift':'beat'} <b>${beat.length}</b> of ${pool.length} characters here.${next?` Next up: a <b>mystery character</b> at ${next[2]}×. ${sk.need(next[2],R)}`:' You beat everyone. Plus Ultra.'}</p>
+ <p style="margin:0">You ${sk.k==='w'?'out-lift':'beat'} <b>${beat.length}</b> of ${pool.length} ${sk.n.toLowerCase()} characters.${!pool.length?' Nobody is in this category yet. Use “Choose who goes where” below to add some.':next?` Next up: a <b>mystery character</b> at ${next[2]}×. ${sk.need(next[2],R)}`:' You beat everyone. Plus Ultra.'}</p>
  <p style="margin:10px 0 0" class="row"><button style="background:#fff;color:var(--blue)" data-act="jump">Show me on the ladder</button>${S.bgHero&&!S.bgRand?'<button style="background:var(--yel);color:#111" data-act="bgauto">Background: newest unlock</button>':''}<button style="background:var(--yel);color:#111" data-act="bgrand" aria-pressed="${!!S.bgRand}">🔀 Random background: ${S.bgRand?'On':'Off'}</button>${S.bgRand?'<button style="background:#fff;color:var(--blue)" data-act="shuffle">Shuffle now</button>':''}</p>`:`<h2>Power level: zero</h2><p>${ZERO[sk.k]} Your first unlock is waiting.</p>`}
  </section>
  ${colHTML()}
@@ -2125,6 +2141,11 @@ document.addEventListener('click',e=>{
  case 'goRanks':$('dlg').close();location.hash='heroes';break;
  case 'bgset':S.bgHero=b.dataset.h;S.bgRand=false;saveS();render();break;
  case 'bgauto':S.bgHero='';saveS();render();break;
+ case 'catOpen':catDlg();break;
+ case 'catShow':S.catSeen=1;saveS();catDlg();break;
+ case 'catSet':{const n=b.dataset.h,k=b.dataset.k;S.cats={...(S.cats||{})};if(k===cat0(n))delete S.cats[n];else S.cats[n]=k;S.topUs=topsBy();saveS();
+  b.parentElement.querySelectorAll('button').forEach(x=>{const o=x===b;x.classList.toggle('on',o);x.setAttribute('aria-pressed',o)});$('catN').innerHTML=catCounts();render();break}
+ case 'catReset':S.cats={};S.topUs=topsBy();saveS();render();catDlg();break;
  case 'colF':S.colF=b.dataset.k;saveS();render();setTimeout(()=>$('col')?.scrollIntoView({block:'start'}),0);break;
  case 'goCol':$('dlg').close();location.hash='#heroes';setTimeout(()=>$('col')?.scrollIntoView({block:'start'}),60);break;
  case 'rkSty':S.rkSty=b.dataset.k;saveS();render();break;
