@@ -1401,13 +1401,13 @@ const HEROES=[
 ["Batman","Batman",2.55,["#3b3f4a","#f5c400"],"bat","THWACK!"],
 ["Tai Lung","Kung Fu Panda",2.65,["#c9b48a","#5b3f8f"],"claw","SLASH!"],
 ["Maki Zenin","Jujutsu Kaisen",2.75,["#2f6b3f","#1a1a1a"],"spear","SLICE!"],
-["Bugs Bunny","Looney Tunes",2.8,["#a4acbb","#f4f4f4"],"carrot","WHAT’S UP?"],
+["Scooby-Doo","Scooby-Doo",2.8,["#b0782f","#2d6fd6"],"bone","RUH-ROH!"],
 ["Spider-Man","Spider-Man",2.85,["#e5322d","#1f4fd6"],"web","THWIP!"],
 ["Shrek","Shrek",3.0,["#8fbf3a","#7a4f2a"],"onion","OGRE!"],
 ["Yuji Itadori","Jujutsu Kaisen",3.1,["#e5617f","#1a1a2a"],"spark","BLACK FLASH!"],
 ["Sonic","Sonic the Hedgehog",3.2,["#1f5fe0","#e5322d"],"ring","GOTTA GO!"],
 ["Izuku Midoriya","My Hero Academia",3.45,["#2f9a55","#1a3a2a"],"bolt","SMASH!"],
-["Scooby-Doo","Scooby-Doo",3.6,["#b0782f","#2d6fd6"],"bone","RUH-ROH!"],
+["Bugs Bunny","Looney Tunes",3.6,["#a4acbb","#f4f4f4"],"carrot","WHAT’S UP?"],
 ["Satoru Gojo","Jujutsu Kaisen",3.6,["#4fc3f7","#1a1a2a"],"infinity","INFINITY!"],
 ["Aoi Todo","Jujutsu Kaisen",3.7,["#7a5a3a","#3a3a46"],"clap","CLAP!"],
 ["Starfire","Teen Titans",4.0,["#f28c1e","#7b2fbf"],"orb","STARBOLT!"],
@@ -1449,7 +1449,7 @@ const hero=n=>HEROES.find(h=>h[0]===n);
 /* the unlocked character whose comic cover is the app background */
 /* every character belongs to one category, fixed here (the user sorted them); anyone not listed is weightlifting */
 const CATS0={k:["Ben Tennyson", "Hiccup", "Michelangelo", "Robin", "Ippo Makunouchi", "Mamoru Takamura", "Gon Freecss", "Killua Zoldyck", "Inosuke Hashibira", "Stitch", "Tai Lung", "Maki Zenin", "Spider-Man", "Yuji Itadori", "Izuku Midoriya", "Satoru Gojo"],
- p:["Shaggy Rogers", "Rigby", "Tom", "Mordecai", "Dash Parr", "Bugs Bunny", "Sonic", "Scooby-Doo", "Starfire"]};
+ p:["Shaggy Rogers", "Rigby", "Tom", "Mordecai", "Dash Parr", "Scooby-Doo", "Sonic", "Bugs Bunny", "Starfire"]};
 const catOf=h=>CATS0.k.includes(h[0])?'k':CATS0.p.includes(h[0])?'p':'w';
 const poolOf=k=>HEROES.filter(h=>catOf(h)===k);
 const unlocked=()=>{const r={};for(const x of STY){const v=x.get();r[x.k]=v?v.r:-1}return HEROES.filter(h=>h[2]<=r[catOf(h)])};
@@ -1485,7 +1485,7 @@ function hud(){const el=$('hud');document.body.classList.toggle('today',view==='
  <div class="stats"><span>${R?R.r.toFixed(2)+'× power':'No power level yet'}</span><span>${un.length}/${HEROES.length} unlocked</span><span>${wk} workout${wk===1?'':'s'} this week</span></div>${meter}`}
 const topsBy=()=>{const t={},un=unlocked();for(const x of STY){const u=un.filter(h=>catOf(h)===x.k);t[x.k]=u.length?u[u.length-1][0]:''}return t};
 /* bump RANKV when the unlock order changes: what was unlocked before is then not announced as new */
-const RANKV=4;
+const RANKV=5;
 function checkUnlock(){const tops={...topsBy(),v:RANKV},ix=n=>HEROES.findIndex(h=>h[0]===n);if(S.tops2?.v!==RANKV){S.tops2=tops;ls.set('s',S);return}
  const old=S.tops2,sk=STY.find(x=>tops[x.k]&&ix(tops[x.k])>ix(old[x.k])&&!(old[x.k]&&ix(old[x.k])<0));
  if(!sk){if(STY.some(x=>tops[x.k]!==old[x.k])){S.tops2=tops;saveS()}return}
