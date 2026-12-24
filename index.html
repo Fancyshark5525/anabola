@@ -213,12 +213,12 @@ dialog{border:4px solid var(--edge);border-radius:6px;box-shadow:8px 8px 0 #000}
 .asg{display:grid;grid-template-columns:72px minmax(0,1fr);gap:10px;align-items:center}.asg img{width:72px;height:72px;object-fit:cover;border:2px solid var(--edge);border-radius:4px}
 body.today header{height:clamp(330px,46vh,420px)}
 #hdrSlim{display:none}
-body.slim header{height:auto;min-height:0;border-bottom-width:4px}body.slim header .art,body.slim header .cap{display:none}
+body.slim header{height:auto;min-height:0;border-bottom-width:4px;position:sticky;top:0;z-index:15;padding-top:env(safe-area-inset-top,0px);background:var(--navbg,var(--blue))}html:has(body.slim){scroll-padding-top:84px}body.slim header .art,body.slim header .cap{display:none}
 body.slim #hdrSlim{display:flex;align-items:center;gap:10px;padding:8px 66px 8px max(4vw,14px);background:var(--navbg,var(--blue));color:var(--navfg,#fff);background-image:radial-gradient(circle,rgba(0,0,0,.16) 1.2px,transparent 1.5px);background-size:8px 8px}
 #hdrSlim .badge{flex:none;border:2.5px solid #111;box-shadow:2px 2px 0 #111}#hdrSlim div{display:grid;min-width:0;line-height:1.15}
 #hdrSlim b{font:22px/1 Bangers,Impact,sans-serif;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #hdrSlim span{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.92}
-body.slim #gear{top:50%;transform:translateY(-50%)}
+body.slim #gear{top:calc(50% + env(safe-area-inset-top,0px)/2);transform:translateY(-50%)}
 .wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 .wd{position:relative;display:grid;justify-items:center;align-content:start;gap:4px;padding:10px 2px 8px;min-height:76px;background:var(--bg);color:var(--ink);border:2.5px solid var(--edge);box-shadow:2px 2px 0 var(--edge);border-radius:4px}
 .wd b{font:18px/1 Bangers,Impact,sans-serif;letter-spacing:.04em}.wd span{font-size:11.5px;font-weight:700;line-height:1.15;text-align:center;word-break:break-word;hyphens:auto}
@@ -2187,7 +2187,7 @@ document.addEventListener('change',e=>{const t=e.target;
  if(t.id==='progEx'){progEx=+t.value;drawChart()}
  if(t.id==='bwIn')render();
 });
-addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(v&&v!==view){view=v;render()}});
+addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(v&&v!==view){view=v;render();scrollTo(0,0)}});
 addEventListener('claude:export',e=>e.detail.setRows('#main',W.flatMap(w=>w.items.flatMap(it=>it.sets.map((s,k)=>({Date:w.date,Workout:w.name||'',Exercise:exName(it.ex),Set:k+1,Weight:s.t?'':s.w,Reps:s.t?'':s.r,Time:s.t?fmtT(s.t):'','Est 1RM':s.t?'':r5(e1(s.w,s.r))}))))));
 
 /* ---------- boot ---------- */
