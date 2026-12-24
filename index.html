@@ -1494,9 +1494,13 @@ const CAL={567:['u',1,1],161:['u',1,1],856:['u',1,1],873:['u',1,1.05],910:['u',1
 /* reps at bodyweight -> power level, set to match the weightlifting ladder (1× ≈ beginner, 2× ≈ intermediate, 3× ≈ elite) */
 const CALT={u:[[1,.7],[5,1],[10,1.4],[15,1.8],[20,2.2],[25,2.6],[30,3]],d:[[1,.5],[5,.8],[10,1],[15,1.3],[20,1.6],[30,2.2],[40,2.8],[50,3.3]],
  p:[[1,.3],[10,.6],[20,.9],[30,1.2],[40,1.5],[50,1.9],[60,2.2],[75,2.7],[100,3.3]]};
-const calR=(g,n)=>{const t=CALT[g];if(n<=t[0][0])return t[0][1]*n/t[0][0];for(let i=1;i<t.length;i++)if(n<=t[i][0]){const [a,x]=t[i-1],[b,y]=t[i];return x+(y-x)*(n-a)/(b-a)}
+/* scaled so 50 push-ups score the same as a 215 lb bench press single at your bodyweight */
+const calK=()=>215/(S.bw||170)/1.9;
+const calR=(g,n)=>calK()*calR0(g,n);
+const calR0=(g,n)=>{const t=CALT[g];if(n<=t[0][0])return t[0][1]*n/t[0][0];for(let i=1;i<t.length;i++)if(n<=t[i][0]){const [a,x]=t[i-1],[b,y]=t[i];return x+(y-x)*(n-a)/(b-a)}
  const [a,x]=t[t.length-2],[b,y]=t[t.length-1];return y+(y-x)/(b-a)*(n-b)};
-const calN=(g,r)=>{const t=CALT[g];if(r<=t[0][1])return t[0][0]*r/t[0][1];for(let i=1;i<t.length;i++)if(r<=t[i][1]){const [a,x]=t[i-1],[b,y]=t[i];return a+(b-a)*(r-x)/(y-x)}
+const calN=(g,r)=>calN0(g,r/calK());
+const calN0=(g,r)=>{const t=CALT[g];if(r<=t[0][1])return t[0][0]*r/t[0][1];for(let i=1;i<t.length;i++)if(r<=t[i][1]){const [a,x]=t[i-1],[b,y]=t[i];return a+(b-a)*(r-x)/(y-x)}
  const [a,x]=t[t.length-2],[b,y]=t[t.length-1];return b+(r-y)*(b-a)/(y-x)};
 /* jumps log inches: [what is measured, box-to-broad factor, extra for one leg] */
 const JUMP={954:['Height',2.8,1],289:['Height',2.8,1],963:['Height',2.8,1.4],948:['Distance',1,1]};
