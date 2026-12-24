@@ -235,7 +235,15 @@ body.slim #gear{top:50%;transform:translateY(-50%)}
 .ctags{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;margin-top:3px}
 .ct{font-style:normal;font-size:10.5px;font-weight:700;padding:1px 5px;border:1.5px solid currentColor;border-radius:3px;opacity:.35}
 .ct.on{opacity:1;color:#111;border-color:#111}.ctw.on{background:#ffd23f}.ctk.on{background:#7fd3ff}.ctp.on{background:#9be38a}
-.rktabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:12px}.rktabs .chip{min-height:52px;padding:4px 6px;font-size:14px;display:grid;justify-items:center;line-height:1.15}.rktabs .chip span{font-size:13px}
+.rktabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 26px;align-items:start}
+.rktabs .chip{position:relative;display:grid;justify-items:center;gap:3px;min-height:132px;padding:10px 2px 9px;border:3px solid #111;border-radius:4px;box-shadow:3px 3px 0 #111;color:#111;line-height:1.1;white-space:normal}
+.rktabs svg{width:42px;height:42px;fill:none;stroke:#111;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.rktabs b{font:400 clamp(16px,4.7vw,28px)/1 Bangers,Impact,sans-serif;letter-spacing:.01em}.rktabs em{font:400 24px/1 Bangers,Impact,sans-serif}.rktabs .chip span{font-size:13px;font-weight:700}
+.rktabs .rkw{background:#ffeeb0}.rktabs .rkk{background:#cdeeff}.rktabs .rkp{background:#d8f5d1}
+.rktabs .rkw.on,.card.you.rkw{background:#ffd23f}.rktabs .rkk.on,.card.you.rkk{background:#7fd3ff}.rktabs .rkp.on,.card.you.rkp{background:#9be38a}
+.rktabs .on{min-height:142px;border-width:5px;box-shadow:5px 5px 0 #111}
+.rktabs .on::after{content:"";position:absolute;left:50%;bottom:-19px;margin-left:-14px;border:14px solid transparent;border-bottom:0;border-top-color:#111}
+.card.you[class*=rk]{color:#111}
 .rung.else{background:light-dark(#f3f1ea,#22211c)}
 .jin{width:84px;text-align:center}
 .lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:10px}
@@ -1710,7 +1718,7 @@ function vRoutines(){
    <button class="ghost" data-act="rmRi" data-id="${esc(r.id)}" data-k="${k}" aria-label="Remove ${esc(exName(it.ex))}">✕</button></div></div></div>`).join('')}</div>
   <div class="row" style="margin-top:10px"><button data-act="addRi" data-id="${esc(r.id)}">+ Exercise</button><button class="pri" data-act="startR" data-id="${esc(r.id)}">Start</button><button class="ghost" data-act="delR" data-id="${esc(r.id)}">Delete</button></div></div>`).join('')}</div>`;
 }
-const htCard=()=>`<label class="row" style="flex-wrap:nowrap;gap:6px"><span style="font-weight:700;white-space:nowrap">Height</span><input id="htFt" type="number" inputmode="numeric" min="3" max="8" value="${S.ht?Math.floor(S.ht/12):''}" style="max-width:70px" aria-label="Feet"> ft <input id="htIn" type="number" inputmode="numeric" min="0" max="11" value="${S.ht?Math.round(S.ht%12):''}" style="max-width:70px" aria-label="Inches"> in</label>`;
+const htCard=()=>`<label class="row" style="flex-wrap:nowrap;gap:6px"><span style="font-weight:700;white-space:nowrap">Height</span><input id="htFt" type="number" inputmode="numeric" min="3" max="8" value="${S.ht?Math.floor(S.ht/12):''}" style="max-width:56px;padding-inline:8px;text-align:center" aria-label="Feet"> ft <input id="htIn" type="number" inputmode="numeric" min="0" max="11" value="${S.ht?Math.round(S.ht%12):''}" style="max-width:56px;padding-inline:8px;text-align:center" aria-label="Inches"> in</label>`;
 const bwCard=()=>`<label class="row" style="flex-wrap:nowrap"><span style="font-weight:700;white-space:nowrap">Your bodyweight</span><input id="bwIn" type="number" inputmode="decimal" min="50" max="600" value="${S.bw||''}" style="max-width:110px"> lb</label>`;
 function vProgress(){
  const cb=coreBest(),have=cb.filter(c=>c.best),top=have.length?have.reduce((a,b)=>b.best.e>a.best.e?b:a):null;
@@ -1762,7 +1770,9 @@ function vHeroes(){
  const lockPanel=h=>`<div class="lpanel ${h===next?'next':''}" role="img" aria-label="${h===next?'Your next unlock: a ':'A '}mystery character. Beat ${h[2]}× to reveal${sk.det(h[2])?', about '+sk.det(h[2]):''}.">${h===next?'<i>NEXT!</i>':''}<svg viewBox="0 0 60 64" aria-hidden="true"><path d="M30 6c7 0 12 5 12 12s-5 12-12 12-12-5-12-12S23 6 30 6zM8 64c0-15 10-26 22-26s22 11 22 26z" class="sil"/><text x="30" y="27" text-anchor="middle" class="q">?</text></svg><b>${h[2]}×</b>${sk.det(h[2])?`<span>${sk.det(h[2])}</span>`:''}</div>`;
  const here=h=>R&&h[2]<=R.r;
  const rung=h=>!UNL.has(h[0])?lockedRung(h):`<div class="rung ${here(h)?'beat':'else'}"><button class="pic" data-act="pic" data-h="${esc(h[0])}" aria-label="Change the picture of ${esc(h[0])}">${badge(h)}<span>Change</span></button><div><b>${esc(h[0])}</b><div class="small mute">${esc(h[1])} · ${'unlocked'}</div>${h===cur?'<span class="bgnow">On your background</span>':`<button class="bgb" data-act="bgset" data-h="${esc(h[0])}">Use as background</button>`}<div class="row" style="gap:6px">${BUILTIN[h[0]]&&BUILTIN[h[0]].length>1&&!(S.pics&&S.pics[h[0]])?`<button class="bgb" data-act="altPic" data-h="${esc(h[0])}">Switch picture</button>`:''}</div></div><div style="text-align:right"><b>${h[2]}×</b><div class="small mute">${sk.det(h[2])}</div></div></div>`;
- const tabs=`<div class="catrow rktabs" role="group" aria-label="Ranking style">${STY.map(x=>{const r=x.get();return `<button class="chip ${x===sk?'on':''}" data-act="rkSty" data-k="${x.k}" aria-pressed="${x===sk}">${x.n} <span class="mute small">${r?r.r.toFixed(2)+'×':'—'}</span></button>`}).join('')}</div>`;
+ const ICO={w:'<path d="M4 16v16M10 10v28M10 24h28M38 10v28M44 16v16"/>',k:'<path d="M6 5h36M15 5l5 13M33 5l-5 13M24 20v13M24 33l-6 11M24 33l6 11"/><circle cx="24" cy="13" r="4"/>',p:'<circle cx="27" cy="7" r="4"/><path d="M26 13l-4 12M25 15l11-6M25 15l-11-3M22 25l10 4-3 8M22 25l-9 8M8 44h32"/>'};
+ const un=HEROES.filter(h=>UNL.has(h[0]));
+ const tabs=`<div class="rktabs" role="group" aria-label="Choose a category">${STY.map(x=>{const r=x.get();return `<button class="chip rk${x.k} ${x===sk?'on':''}" data-act="rkSty" data-k="${x.k}" aria-pressed="${x===sk}"><svg viewBox="0 0 48 48" aria-hidden="true">${ICO[x.k]}</svg><b>${x.n}</b> <em>${r?r.r.toFixed(2)+'×':'—'}</em> <span>${un.filter(h=>catOf(h)===x.k).length}/${poolOf(x.k).length} unlocked</span></button>`}).join('')}</div>`;
  const HOW={w:`<li><b>Enter your bodyweight.</b>${bwCard().replace('Your bodyweight','Weight')}</li>
   <li><b>Log your best lift.</b> Your strongest logged bench press, squat, deadlift or overhead press counts. Everyone starts at zero.</li>
   <li><b>See your power level.</b> Your estimated max divided by your bodyweight. Each character has a number like this. Every character is a mystery until you pass their number. Then they're revealed and their comic cover becomes your app background.</li>`,
@@ -1775,11 +1785,11 @@ function vHeroes(){
  const ZERO={w:`${S.bw?'Log a bench press, squat, deadlift or overhead press':'Enter your bodyweight and log a bench press, squat, deadlift or overhead press'} to get ranked.`,
   k:`${S.bw?'Log pull-ups, dips and push-ups':'Enter your bodyweight and log pull-ups, dips and push-ups'} to get ranked.`,
   p:`${S.ht?'Log a box jump or broad jump':'Enter your height and log a box jump or broad jump'} to get ranked.`};
- return `${tabs} <div class="card" style="margin-bottom:16px"><h2 style="margin-bottom:12px">How ${sk.k==='w'?'character':sk.n.toLowerCase()} ranks work</h2>
+ return `${tabs} <div class="card" style="margin-bottom:16px"><h2 style="margin-bottom:12px">How ${sk.n.toLowerCase()} ranks work</h2>
  <ol class="how">${HOW[sk.k]}
 
  </ol></div>
- <section class="hero" style="grid-template-columns:1fr"><div class="card you"><div class="small" style="opacity:.85">Your ${sk.n.toLowerCase()} power level</div>
+ <section class="hero" style="grid-template-columns:1fr"><div class="card you rk${sk.k}"><div class="small" style="opacity:.85">Your ${sk.n.toLowerCase()} power level</div>
  ${R?`<div class="big">${R.r.toFixed(2)}×</div><p style="margin:4px 0">${sk.how(R)}</p>
  <p style="margin:0">You ${sk.k==='w'?'out-lift':'beat'} <b>${beat.length}</b> of ${pool.length} ${sk.n.toLowerCase()} characters.${next?` Next up: a <b>mystery character</b> at ${next[2]}×. ${sk.need(next[2],R)}`:' You beat everyone. Plus Ultra.'}</p>
  <p style="margin:10px 0 0" class="row"><button style="background:#fff;color:var(--blue)" data-act="jump">Show me on the ladder</button>${S.bgHero&&!S.bgRand?'<button style="background:var(--yel);color:#111" data-act="bgauto">Background: newest unlock</button>':''}<button style="background:var(--yel);color:#111" data-act="bgrand" aria-pressed="${!!S.bgRand}">🔀 Random background: ${S.bgRand?'On':'Off'}</button>${S.bgRand?'<button style="background:#fff;color:var(--blue)" data-act="shuffle">Shuffle now</button>':''}</p>`:`<h2>Power level: zero</h2><p>${ZERO[sk.k]} Your first unlock is waiting.</p>`}
