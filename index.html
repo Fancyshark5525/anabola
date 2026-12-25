@@ -367,6 +367,8 @@ body.tmro{overflow:hidden}body.kpo{padding-bottom:380px}
 /* comic panels */
 main .card{border:4px solid #111!important;border-radius:0!important;box-shadow:6px 6px 0 #111!important;position:relative;isolation:isolate;overflow:visible!important}
 main .card:nth-of-type(3n+1){transform:rotate(-.6deg)}main .card:nth-of-type(3n+2){transform:rotate(.5deg)}main .card:nth-of-type(3n){transform:rotate(-.25deg)}
+/* the character lists are very tall: even a slight tilt would push them off the screen */
+main section.card.colc,main .card:has(.rung),main .card:has(.lpanel){transform:none}
 main .card:nth-of-type(odd)::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(rgba(0,0,0,.09) 1.2px,transparent 1.3px) 0 0/7px 7px;mix-blend-mode:multiply;
  -webkit-mask-image:radial-gradient(circle at 100% 0,#000,transparent 55%);mask-image:radial-gradient(circle at 100% 0,#000,transparent 55%)}
 main .card :is(h2,h3),main :is(h2,h3):not(:is(.card,.ex,.rung,.kpi,.day,.how,.ritem) *){display:inline-block;width:auto;max-width:100%;background:#ffd23f;color:#111!important;-webkit-text-stroke:0!important;text-shadow:none!important;
@@ -1374,48 +1376,102 @@ const HEROES=[
 ["Patrick Star","SpongeBob SquarePants",0.5,["#ff8fb8","#7ed957"],"star","DUH!"],
 ["Ben Tennyson","Ben 10",0.55,["#2fbf5f","#111111"],"watch","HERO TIME!"],
 ["Peter Griffin","Family Guy",0.6,["#f2f2f2","#2f9a55"],"drumstick","HEHEHE!"],
+["Courage","Courage the Cowardly Dog",0.6,["#f58fb0","#7b4fa0"],"bone","AAAAH!"],
+["Finn","Adventure Time",0.6,["#1f9fd6","#5cb832"],"sword","MATHEMATICAL!"],
 ["Hiccup","How to Train Your Dragon",0.65,["#7a5533","#4f7d3c"],"wing","WHOOSH!"],
+["Homer Simpson","The Simpsons",0.72,["#4a9fe0","#ffd521"],"ring","D'OH!"],
 ["Shaggy Rogers","Scooby-Doo",0.8,["#8cbf3f","#7a4f2a"],"sandwich","ZOINKS!"],
+["Joker","DC",0.85,["#8fc85a","#5a448f"],"dynamite","HA HA HA!"],
+["Richard Watterson","The Amazing World of Gumball",0.85,["#7fb87a","#f0a8a8"],"sandwich","CHOMP!"],
+["Jerry","Tom and Jerry",0.93,["#d08a2a","#ffe3b5"],"hammer","SQUEAK!"],
+["Johnny Bravo","Johnny Bravo",0.98,["#f2b632","#1a1a1a"],"dumbbell","HOO HAH!"],
+["Danny Phantom","Danny Phantom",1.05,["#5fd08a","#1a1d22"],"orb","GOING GHOST!"],
 ["Buford","Phineas and Ferb",1.1,["#d0773a","#5b6270"],"fist","THUD!"],
-["Rigby","Regular Show",1.2,["#a8714a","#3b2a1e"],"controller","OOOH!"],
+["Rigby","Regular Show",1.13,["#a8714a","#3b2a1e"],"controller","OOOH!"],
 ["Muscle Man","Regular Show",1.2,["#4caa66","#f2f2f2"],"dumbbell","WHOOO!"],
 ["Michelangelo","Teenage Mutant Ninja Turtles",1.25,["#4caa3f","#f28c1e"],"nunchaku","COWABUNGA!"],
+["Ferb Fletcher","Phineas and Ferb",1.27,["#6a3fb5","#1fa83a"],"hammer","CLANG!"],
+["Tom","Tom and Jerry",1.33,["#7f8fb0","#e9ecf2"],"pan","BONK!"],
 ["Alex the Lion","Madagascar",1.35,["#e8a93a","#a5521d"],"crown","ROAR!"],
 ["Robin","Teen Titans",1.4,["#e5322d","#2fa04a"],"staff","TITANS GO!"],
+["Beast Boy","Teen Titans",1.46,["#6fa84a","#7d0b63"],"claw","ROAR!"],
+["Squidward","SpongeBob SquarePants",1.48,["#c0483a","#8fc7b5"],"dumbbell","HNNNG!"],
 ["Ippo Makunouchi","Hajime no Ippo",1.5,["#2a3f8f","#e5322d"],"glove","DEMPSEY ROLL!"],
-["Tom","Tom and Jerry",1.6,["#7f8fb0","#e9ecf2"],"pan","BONK!"],
+["Black Widow","Marvel",1.57,["#d8504a","#2a2440"],"bolt","ZAP!"],
 ["Rico","The Penguins of Madagascar",1.6,["#222222","#f28c1e"],"dynamite","KABOOM!"],
+["Donald Duck","Disney",1.62,["#e8b83a","#1f4fa0"],"fist","QUACK!"],
+["Po","Kung Fu Panda",1.64,["#c98f3f","#2a2420"],"fist","SKADOOSH!"],
 ["Perry the Platypus","Phineas and Ferb",1.65,["#1fb3b3","#f28c1e"],"fedora","GRRR!"],
+["Mordecai","Regular Show",1.66,["#3f84dc","#e8eef8"],"controller","HMM HMM!"],
+["Puss in Boots","Shrek",1.71,["#6fa8b8","#d8641e"],"sword","OLÉ!"],
+["Nightwing","DC",1.78,["#3aa5f5","#14181f"],"staff","ZAP!"],
+["Popeye","Popeye",1.78,["#3f78b5","#d8362a"],"fist","TOOT TOOT!"],
 ["Mamoru Takamura","Hajime no Ippo",1.85,["#1a1a1a","#f5c400"],"glove","KO!"],
+["Road Runner","Looney Tunes",1.86,["#5aa9c9","#e08a3c"],"spark","BEEP BEEP!"],
+["Catwoman","DC",1.9,["#9a5ac8","#14161c"],"claw","MEOW!"],
+["Officer Earl","Cloudy with a Chance of Meatballs",1.92,["#e0b84a","#4a4f8f"],"watch","FREEZE!"],
 ["Gon Freecss","Hunter x Hunter",1.95,["#2f9a55","#1a1a1a"],"rod","JAJANKEN!"],
-["Mordecai","Regular Show",2.0,["#3f84dc","#e8eef8"],"controller","HMM HMM!"],
+["Aang","Avatar: The Last Airbender",2.0,["#e8a03a","#c9502e"],"staff","YIP YIP!"],
 ["Raphael","Teenage Mutant Ninja Turtles",2.05,["#3d9a3a","#e5322d"],"sai","BOOYAH!"],
 ["Larry the Lobster","SpongeBob SquarePants",2.1,["#e5432d","#f5c400"],"dumbbell","PUMP IT!"],
 ["Killua Zoldyck","Hunter x Hunter",2.15,["#d8dde6","#3f6fd6"],"bolt","GODSPEED!"],
+["Tony the Tiger","Frosted Flakes",2.15,["#4a90d8","#e8691a"],"star","GR-R-REAT!"],
 ["Mater","Cars",2.2,["#9c5a2a","#6b7a8c"],"hook","DAD-GUM!"],
+["Dash Parr","The Incredibles",2.2,["#e5322d","#111111"],"bolt","ZOOM!"],
+["Tanjiro Kamado","Demon Slayer",2.2,["#3f9f78","#5a2a24"],"sword","WATER BREATHING!"],
 ["Sully","Monsters, Inc.",2.25,["#3fb0e0","#7b4fbf"],"horns","RAAAWR!"],
+["Tarzan","Tarzan",2.25,["#8fc46a","#4a2c1a"],"spear","AAH-EE-AAH!"],
 ["Inosuke Hashibira","Demon Slayer",2.3,["#5d8fbf","#e8e8e8"],"twinblades","CHARGE!"],
-["Dash Parr","The Incredibles",2.4,["#e5322d","#111111"],"bolt","ZOOM!"],
+["Tigger","Winnie the Pooh",2.4,["#f28a2e","#4a2c1a"],"spark","BOING!"],
+["Ryu","Street Fighter",2.4,["#c8504a","#4a627f"],"orb","HADOUKEN!"],
 ["Skips","Regular Show",2.45,["#e8e8e8","#5f6b7a"],"fist","SKIP!"],
 ["Stitch","Lilo & Stitch",2.5,["#3f7fd6","#7fb8f0"],"ufo","OHANA!"],
+["Captain America","Marvel",2.5,["#8fb8e8","#c8262a"],"star","CLANG!"],
 ["Batman","Batman",2.55,["#3b3f4a","#f5c400"],"bat","THWACK!"],
+["Cat Noir","Miraculous",2.6,["#6fc23a","#1a1d22"],"staff","CATACLYSM!"],
+["Kento Nanami","Jujutsu Kaisen",2.61,["#d8c24a","#2a55a0"],"hammer","RATIO!"],
 ["Tai Lung","Kung Fu Panda",2.65,["#c9b48a","#5b3f8f"],"claw","SLASH!"],
+["Wolverine","X-Men",2.67,["#5a8fe0","#f2c21e"],"claw","SNIKT!"],
+["Knuckles","Sonic the Hedgehog",2.68,["#e5231b","#1f9a3c"],"glove","CRUNCH!"],
+["Deadpool","Marvel",2.7,["#b8bcc4","#c8142a"],"twinblades","MAXIMUM EFFORT!"],
+["Scooby-Doo","Scooby-Doo",2.73,["#b0782f","#2d6fd6"],"bone","RUH-ROH!"],
+["Choso","Jujutsu Kaisen",2.73,["#a8506a","#33253f"],"orb","PIERCING BLOOD!"],
+["Cyborg","Teen Titans",2.74,["#4f7fd0","#7d828c"],"bolt","BOOYAH!"],
 ["Maki Zenin","Jujutsu Kaisen",2.75,["#2f6b3f","#1a1a1a"],"spear","SLICE!"],
-["Scooby-Doo","Scooby-Doo",2.8,["#b0782f","#2d6fd6"],"bone","RUH-ROH!"],
+["Iron Man","Marvel",2.81,["#f2c230","#b8261e"],"orb","REPULSOR!"],
 ["Spider-Man","Spider-Man",2.85,["#e5322d","#1f4fd6"],"web","THWIP!"],
+["Mr. Incredible","The Incredibles",2.87,["#f28c1e","#c81e12"],"dumbbell","KAPOW!"],
+["Sonic","Sonic the Hedgehog",2.93,["#1f5fe0","#e5322d"],"ring","GOTTA GO!"],
+["Jorgen Von Strangle","The Fairly OddParents",2.94,["#8fc46a","#5a5a3a"],"star","PUNY!"],
+["Rock Lee","Naruto",2.98,["#2f8f4a","#f08a2c"],"nunchaku","LEAF HURRICANE!"],
 ["Shrek","Shrek",3.0,["#8fbf3a","#7a4f2a"],"onion","OGRE!"],
 ["Yuji Itadori","Jujutsu Kaisen",3.1,["#e5617f","#1a1a2a"],"spark","BLACK FLASH!"],
-["Sonic","Sonic the Hedgehog",3.2,["#1f5fe0","#e5322d"],"ring","GOTTA GO!"],
+["Hercules","Hercules",3.12,["#e0a040","#6b3318"],"dumbbell","ZERO TO HERO!"],
+["Zenitsu Agatsuma","Demon Slayer",3.13,["#f2b233","#3a2a20"],"bolt","THUNDERCLAP!"],
+["Roronoa Zoro","One Piece",3.19,["#3f9f5a","#8f1f3a"],"twinblades","ONIGIRI!"],
+["The Thing","Fantastic Four",3.23,["#4a8fd8","#e08a2a"],"fist","CLOBBERIN' TIME!"],
+["Bugs Bunny","Looney Tunes",3.26,["#a4acbb","#f4f4f4"],"carrot","WHAT’S UP?"],
+["Levi Ackerman","Attack on Titan",3.28,["#3f5f4a","#a8683f"],"twinblades","SLASH!"],
+["Saitama","One Punch Man",3.35,["#e5423a","#f7c03a"],"glove","ONE PUNCH!"],
+["Akaza","Demon Slayer",3.36,["#5a7fc0","#d0506a"],"spark","DESTRUCTIVE DEATH!"],
 ["Izuku Midoriya","My Hero Academia",3.45,["#2f9a55","#1a3a2a"],"bolt","SMASH!"],
-["Bugs Bunny","Looney Tunes",3.6,["#a4acbb","#f4f4f4"],"carrot","WHAT’S UP?"],
+["Death","Puss in Boots",3.46,["#d84a5a","#4a3a6f"],"hook","WHISTLE..."],
+["Tengen Uzui","Demon Slayer",3.47,["#b03a5a","#33475a"],"twinblades","FLASHY!"],
+["Baki Hanma","Baki",3.53,["#b8863f","#8f1f2a"],"fist","CRACK!"],
+["Supergirl","DC",3.58,["#4fc0d6","#b8202a"],"star","WHOOSH!"],
 ["Satoru Gojo","Jujutsu Kaisen",3.6,["#4fc3f7","#1a1a2a"],"infinity","INFINITY!"],
+["Minato Namikaze","Naruto",3.66,["#f2cf3a","#1f4f86"],"spear","FLASH!"],
 ["Aoi Todo","Jujutsu Kaisen",3.7,["#7a5a3a","#3a3a46"],"clap","CLAP!"],
-["Starfire","Teen Titans",4.0,["#f28c1e","#7b2fbf"],"orb","STARBOLT!"],
+["Toji Fushiguro","Jujutsu Kaisen",3.7,["#5a6474","#1a1d26"],"spear","SLICE!"],
+["Starfire","Teen Titans",3.8,["#f28c1e","#7b2fbf"],"orb","STARBOLT!"],
+["Hulk","Marvel",3.83,["#6a4a8f","#6fbf4a"],"fist","HULK SMASH!"],
+["Superman","DC",3.97,["#5ab4e8","#c8142a"],"star","UP AND AWAY!"],
+["Hinata Shoyo","Haikyuu!!",4.0,["#f07a22","#1f2440"],"orb","FWAH!"],
 ["All Might","My Hero Academia",4.1,["#f5c400","#1f4fd6"],"fist","PLUS ULTRA!"]];
 const SHOWS=[...new Set(HEROES.map(h=>h[1]))].sort();
 const initials=n=>n.replace(/[^A-Za-z ]/g,'').split(' ').filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
 /* pictures the user supplied, built into the app; a picture imported in the app takes priority */
-const BUILTIN={"Alex the Lion": ["pics/alex-the-lion-465ef68a.webp"], "Dash Parr": ["pics/dash-parr-fc6b29a0.webp"], "All Might": ["pics/all-might-upload-79d3f3bc.webp", "pics/all-might-76939fcb.webp"], "Batman": ["pics/batman-39d17400.webp"], "Ben Tennyson": ["pics/ben-tennyson-6e1f91a1.webp"], "Buford": ["pics/buford-ecb7a559.webp"], "Bugs Bunny": ["pics/bugs-bunny-fd2b2c0e.webp", "pics/bugs-bunny-2-0399f3cd.webp"], "Satoru Gojo": ["pics/satoru-gojo-d35a11c9.webp"], "Patrick Star": ["pics/patrick-star-c4c04864.webp", "pics/patrick-star-2-f8c97478.webp"], "Inosuke Hashibira": ["pics/inosuke-hashibira-00660425.webp", "pics/inosuke-hashibira-2-8ceab92a.webp"], "Peter Griffin": ["pics/peter-griffin-06c17656.webp"], "Hiccup": ["pics/hiccup-512b9b49.webp"], "Ippo Makunouchi": ["pics/ippo-makunouchi-9ce0533e.webp", "pics/ippo-makunouchi-2-eb4d594e.webp"], "Killua Zoldyck": ["pics/killua-zoldyck-fddd7573.webp"], "Michelangelo": ["pics/michelangelo-615f7197.webp"], "Aoi Todo": ["pics/aoi-todo-a94e27e0.webp"], "Gon Freecss": ["pics/gon-freecss-290e08da.webp"], "Izuku Midoriya": ["pics/izuku-midoriya-2-ba316057.webp", "pics/izuku-midoriya-879ef504.webp"], "Larry the Lobster": ["pics/larry-the-lobster-29feb31d.webp"], "Maki Zenin": ["pics/maki-zenin-9292ee42.webp"], "Mamoru Takamura": ["pics/mamoru-takamura-f353468b.webp"], "Mater": ["pics/mater-1ded3e4a.webp"], "Mordecai": ["pics/mordecai-5d800bf2.webp"], "Muscle Man": ["pics/muscle-man-62fcdb2e.webp"], "Perry the Platypus": ["pics/perry-the-platypus-adbf17bf.webp"], "Raphael": ["pics/raphael-44167866.webp"], "Rico": ["pics/rico-4efd26f1.webp"], "Rigby": ["pics/rigby-ad93d96f.webp"], "Robin": ["pics/robin-6e17ded6.webp"], "Scooby-Doo": ["pics/scooby-doo-deb239d8.webp"], "Shaggy Rogers": ["pics/shaggy-rogers-bf75731c.webp"], "Shrek": ["pics/shrek-d6ab0635.webp"], "Skips": ["pics/skips-ec810435.webp"], "Sonic": ["pics/sonic-c90d9850.webp"], "Spider-Man": ["pics/spider-man-2-f19d255a.webp", "pics/spider-man-468b2bfb.webp"], "Starfire": ["pics/starfire-7ec8b3bb.webp"], "Stitch": ["pics/stitch-e9e02045.webp"], "Sully": ["pics/sully-cf3de30c.webp"], "Tai Lung": ["pics/tai-lung-2ae184a9.webp"], "Tom": ["pics/tom-b9302a65.webp"], "Yuji Itadori": ["pics/yuji-itadori-44f6e554.webp"]};
+const BUILTIN={"Alex the Lion": ["pics/alex-the-lion-465ef68a.webp"], "Dash Parr": ["pics/dash-parr-fc6b29a0.webp"], "All Might": ["pics/all-might-upload-79d3f3bc.webp", "pics/all-might-76939fcb.webp"], "Batman": ["pics/batman-39d17400.webp"], "Ben Tennyson": ["pics/ben-tennyson-6e1f91a1.webp"], "Buford": ["pics/buford-ecb7a559.webp"], "Bugs Bunny": ["pics/bugs-bunny-fd2b2c0e.webp", "pics/bugs-bunny-2-0399f3cd.webp"], "Satoru Gojo": ["pics/satoru-gojo-d35a11c9.webp"], "Patrick Star": ["pics/patrick-star-c4c04864.webp", "pics/patrick-star-2-f8c97478.webp"], "Inosuke Hashibira": ["pics/inosuke-hashibira-00660425.webp", "pics/inosuke-hashibira-2-8ceab92a.webp"], "Peter Griffin": ["pics/peter-griffin-06c17656.webp"], "Hiccup": ["pics/hiccup-512b9b49.webp"], "Ippo Makunouchi": ["pics/ippo-makunouchi-9ce0533e.webp", "pics/ippo-makunouchi-2-eb4d594e.webp"], "Killua Zoldyck": ["pics/killua-zoldyck-fddd7573.webp"], "Michelangelo": ["pics/michelangelo-615f7197.webp"], "Aoi Todo": ["pics/aoi-todo-a94e27e0.webp"], "Gon Freecss": ["pics/gon-freecss-290e08da.webp"], "Izuku Midoriya": ["pics/izuku-midoriya-2-ba316057.webp", "pics/izuku-midoriya-879ef504.webp"], "Larry the Lobster": ["pics/larry-the-lobster-29feb31d.webp"], "Maki Zenin": ["pics/maki-zenin-9292ee42.webp"], "Mamoru Takamura": ["pics/mamoru-takamura-f353468b.webp"], "Mater": ["pics/mater-1ded3e4a.webp"], "Mordecai": ["pics/mordecai-5d800bf2.webp"], "Muscle Man": ["pics/muscle-man-62fcdb2e.webp"], "Perry the Platypus": ["pics/perry-the-platypus-adbf17bf.webp"], "Raphael": ["pics/raphael-44167866.webp"], "Rico": ["pics/rico-4efd26f1.webp"], "Rigby": ["pics/rigby-ad93d96f.webp"], "Robin": ["pics/robin-6e17ded6.webp"], "Scooby-Doo": ["pics/scooby-doo-deb239d8.webp"], "Shaggy Rogers": ["pics/shaggy-rogers-bf75731c.webp"], "Shrek": ["pics/shrek-d6ab0635.webp"], "Skips": ["pics/skips-ec810435.webp"], "Sonic": ["pics/sonic-c90d9850.webp"], "Spider-Man": ["pics/spider-man-2-f19d255a.webp", "pics/spider-man-468b2bfb.webp", "pics/spider-man-3-89534db2.webp"], "Starfire": ["pics/starfire-7ec8b3bb.webp"], "Stitch": ["pics/stitch-e9e02045.webp"], "Sully": ["pics/sully-cf3de30c.webp"], "Tai Lung": ["pics/tai-lung-2ae184a9.webp"], "Tom": ["pics/tom-b9302a65.webp"], "Yuji Itadori": ["pics/yuji-itadori-44f6e554.webp"], "Courage": ["pics/courage-35efe78d.webp", "pics/courage-2-a3e68af9.webp"], "Jerry": ["pics/jerry-0cebf53c.webp"], "Tigger": ["pics/tigger-29cc0215.webp"], "Beast Boy": ["pics/beast-boy-6737d23d.webp"], "Road Runner": ["pics/road-runner-3ce9ea71.webp"], "Knuckles": ["pics/knuckles-92e46ed0.webp"], "Hinata Shoyo": ["pics/hinata-shoyo-2-25301792.webp", "pics/hinata-shoyo-329f2dd4.webp"], "Zenitsu Agatsuma": ["pics/zenitsu-agatsuma-437f554b.webp"], "Minato Namikaze": ["pics/minato-namikaze-a1d605a0.webp"], "Finn": ["pics/finn-be4d790c.webp"], "Aang": ["pics/aang-decc0b78.webp"], "Po": ["pics/po-c5d1a3f3.webp"], "Nightwing": ["pics/nightwing-b1812cb1.webp"], "Tanjiro Kamado": ["pics/tanjiro-kamado-61c00bd6.webp"], "Rock Lee": ["pics/rock-lee-f51f2e3f.webp"], "Roronoa Zoro": ["pics/roronoa-zoro-b446cb84.webp"], "Levi Ackerman": ["pics/levi-ackerman-a1496e6d.webp"], "Toji Fushiguro": ["pics/toji-fushiguro-b968f4da.webp"], "Homer Simpson": ["pics/homer-simpson-16a4fcdf.webp"], "Johnny Bravo": ["pics/johnny-bravo-a04b3d99.webp"], "Popeye": ["pics/popeye-93f9ecec.webp"], "Cyborg": ["pics/cyborg-b3e67d38.webp"], "Mr. Incredible": ["pics/mr-incredible-2027136e.webp"], "Hercules": ["pics/hercules-30e2d7b9.webp"], "The Thing": ["pics/the-thing-4cc1de4d.webp"], "Supergirl": ["pics/supergirl-a8404e95.webp"], "Hulk": ["pics/hulk-b46dd9cf.webp"], "Saitama": ["pics/saitama-b9e06d7e.webp"], "Tarzan": ["pics/tarzan-aaa5150d.webp"], "Ryu": ["pics/ryu-91a88616.webp"], "Baki Hanma": ["pics/baki-hanma-0cb0c14d.webp"], "Cat Noir": ["pics/cat-noir-d7f36af1.webp"], "Ferb Fletcher": ["pics/ferb-fletcher-1c1ad876.webp"], "Squidward": ["pics/squidward-455306ca.webp", "pics/squidward-2-a84f4bb6.webp"], "Officer Earl": ["pics/officer-earl-7817b3eb.webp"], "Kento Nanami": ["pics/kento-nanami-8be1de23.webp", "pics/kento-nanami-2-e203d6ee.webp"], "Tengen Uzui": ["pics/tengen-uzui-1cff724a.webp"], "Captain America": ["pics/captain-america-efc4b791.webp"], "Iron Man": ["pics/iron-man-9837b410.webp"], "Jorgen Von Strangle": ["pics/jorgen-von-strangle-4116d85f.webp"], "Superman": ["pics/superman-3bc3396b.webp"], "Joker": ["pics/joker-bb4e5c8a.webp"], "Danny Phantom": ["pics/danny-phantom-3213263d.webp"], "Black Widow": ["pics/black-widow-4c2d33c3.webp"], "Choso": ["pics/choso-777ce669.webp"], "Wolverine": ["pics/wolverine-8fafb95c.webp"], "Deadpool": ["pics/deadpool-6cbc6582.webp"], "Akaza": ["pics/akaza-50faaebe.webp"], "Catwoman": ["pics/catwoman-17f97a4d.webp"], "Puss in Boots": ["pics/puss-in-boots-fd3cd001.webp", "pics/puss-in-boots-2-6ca58a9f.webp", "pics/puss-in-boots-3-3f4592c0.webp", "pics/puss-in-boots-4-d3ec52ce.webp"], "Death": ["pics/death-0eac9817.webp"], "Richard Watterson": ["pics/richard-watterson-6b011eb7.webp"], "Donald Duck": ["pics/donald-duck-d3f875cc.webp"], "Tony the Tiger": ["pics/tony-the-tiger-1716f0c4.webp"]};
 /* pictures imported earlier as flat JPEGs; the built-in cut-outs above replace them */
 /* id -> cleaned file ("" = the character's built-in picture) */
 const CLEANED={"05f9da0de796498aa9bba16ac7e4b64f": "", "0d7d73a39255eac417047bbcc8c2dec3": "", "138f0db6bf792546a24cf98e4babf1c5": "", "170a6e8a7a92748b4308dfd0ed475db1": "", "1d4453e91558ab31e637566715cfd277": "", "289101638325c3d99c6750d5b44d8d9c": "", "2fbb46bad62d60dd542e240d4333c9a1": "", "351603d27f7dc2a7e56dc8a6b0f54a41": "", "3cb759679156ea9eb456ff8de7966d7f": "", "3ef0cc23e789c3f4d9e514e494f592ab": "", "4a5c6ce6693fc70f1dba33b90cd037c7": "", "4a61355b45e0dbd99471ae56b5fcac42": "", "59759a1ebf4e78782be2875d4a21aee9": "", "7482f557413c2743fe8b7d2f0095130d": "", "75b1ff673d0293b2b5e86ba37591f61d": "", "822df24866728046804ca2f66801548d": "", "8bc2440da1a2d6b5871ee93384d2753e": "", "934735a741a89b6547555faf36e7e223": "", "bc017f9870e36ca33f43b453babe96f7": "", "bf803bc897616b58fbd98c67862424f2": "", "c09fa881c0e2c9971dae469a9cea2c5f": "", "c38df8b30be693c4c8cd1c9acf91fba3": "", "ca4771ae4b7dbf111498401362cca200": "", "da559f3479e74a2255f3cec7f75343e9": "", "e979d045c2059d80edb8779f29d5187f": "", "eeae3185d0c5d35faaec20d62a01d7be": "", "f89ba1e8c0fbcffd1b517e67ec0cd48e": "", "7c0fb3579dcf3b7b146c759b979ee10e": "pics/spider-man-2-f19d255a.webp", "df6036b8ea831fa00e3d2b838cfc78c0": "pics/izuku-midoriya-2-ba316057.webp", "5fd93e948c22524040fca83d3f079906": "pics/stoick-the-vast-2-47bed18b.webp"};
@@ -1448,8 +1504,8 @@ const routine=id=>S.routines.find(r=>r.id===id);
 const hero=n=>HEROES.find(h=>h[0]===n);
 /* the unlocked character whose comic cover is the app background */
 /* every character belongs to one category, fixed here (the user sorted them); anyone not listed is weightlifting */
-const CATS0={k:["Ben Tennyson", "Hiccup", "Michelangelo", "Robin", "Ippo Makunouchi", "Mamoru Takamura", "Gon Freecss", "Killua Zoldyck", "Inosuke Hashibira", "Stitch", "Tai Lung", "Maki Zenin", "Spider-Man", "Yuji Itadori", "Izuku Midoriya", "Satoru Gojo"],
- p:["Shaggy Rogers", "Rigby", "Tom", "Mordecai", "Dash Parr", "Scooby-Doo", "Sonic", "Bugs Bunny", "Starfire"]};
+const CATS0={k:["Ben Tennyson", "Finn", "Hiccup", "Joker", "Danny Phantom", "Michelangelo", "Robin", "Ippo Makunouchi", "Black Widow", "Po", "Puss in Boots", "Nightwing", "Mamoru Takamura", "Catwoman", "Gon Freecss", "Killua Zoldyck", "Tanjiro Kamado", "Tarzan", "Inosuke Hashibira", "Ryu", "Stitch", "Tai Lung", "Wolverine", "Deadpool", "Choso", "Maki Zenin", "Spider-Man", "Rock Lee", "Yuji Itadori", "Roronoa Zoro", "Levi Ackerman", "Akaza", "Izuku Midoriya", "Baki Hanma", "Satoru Gojo", "Toji Fushiguro"],
+ p:["Courage", "Shaggy Rogers", "Jerry", "Rigby", "Tom", "Beast Boy", "Mordecai", "Road Runner", "Aang", "Dash Parr", "Tigger", "Cat Noir", "Scooby-Doo", "Sonic", "Zenitsu Agatsuma", "Bugs Bunny", "Death", "Minato Namikaze", "Starfire", "Hinata Shoyo"]};
 const catOf=h=>CATS0.k.includes(h[0])?'k':CATS0.p.includes(h[0])?'p':'w';
 const poolOf=k=>HEROES.filter(h=>catOf(h)===k);
 const unlocked=()=>{const r={};for(const x of STY){const v=x.get();r[x.k]=v?v.r:-1}return HEROES.filter(h=>h[2]<=r[catOf(h)])};
@@ -1485,7 +1541,7 @@ function hud(){const el=$('hud');document.body.classList.toggle('today',view==='
  <div class="stats"><span>${R?R.r.toFixed(2)+'× power':'No power level yet'}</span><span>${un.length}/${HEROES.length} unlocked</span><span>${wk} workout${wk===1?'':'s'} this week</span></div>${meter}`}
 const topsBy=()=>{const t={},un=unlocked();for(const x of STY){const u=un.filter(h=>catOf(h)===x.k);t[x.k]=u.length?u[u.length-1][0]:''}return t};
 /* bump RANKV when the unlock order changes: what was unlocked before is then not announced as new */
-const RANKV=5;
+const RANKV=6;
 function checkUnlock(){const tops={...topsBy(),v:RANKV},ix=n=>HEROES.findIndex(h=>h[0]===n);if(S.tops2?.v!==RANKV){S.tops2=tops;ls.set('s',S);return}
  const old=S.tops2,sk=STY.find(x=>tops[x.k]&&ix(tops[x.k])>ix(old[x.k])&&!(old[x.k]&&ix(old[x.k])<0));
  if(!sk){if(STY.some(x=>tops[x.k]!==old[x.k])){S.tops2=tops;saveS()}return}
@@ -1497,7 +1553,7 @@ function checkUnlock(){const tops={...topsBy(),v:RANKV},ix=n=>HEROES.findIndex(h
   <div class="row" style="justify-content:center"><button class="pri" data-act="close">Awesome</button><button data-act="goCol">See my collection</button></div>`)}
 const barOf=()=>BARS.find(b=>b[0]===S.barId)||BARS[0];
 /* each character's catchphrase, shown on the "Now starring" tag */
-const CATCH={"Shaggy Rogers": "Zoinks, Scoob! Like, you're strong, man!", "Rigby": "Ooooh! Dude, that's awesome!", "Tom": "Yeeeowww!", "Patrick Star": "Is mayonnaise an instrument?", "Ben Tennyson": "It's hero time!", "Peter Griffin": "Hehehehe. Freakin' sweet!", "Hiccup": "Come on, bud, let's fly!", "Jack Sparrow": "Why is the rum always gone? Savvy?", "Mordecai": "Hm hm hm hm! Dude, yes!", "Bugs Bunny": "Eh, what's up, doc?", "Dash Parr": "Too fast for you!", "Sonic": "Gotta go fast!", "Scooby-Doo": "Ruh-roh! Scooby-Dooby-Doo!", "Buford": "Nerd!", "Muscle Man": "Whooo! You know who else lifts? My mom!", "Michelangelo": "Cowabunga, dude!", "Perry the Platypus": "Grrrrrrrr.", "Robin": "Titans, go!", "Ippo Makunouchi": "Dempsey roll!", "Alex the Lion": "Roar! I'm the king of New York!", "Raphael": "Booyah! Raph is here!", "Batman": "I'm Batman.", "Mamoru Takamura": "I'm the champ!", "Inosuke Hashibira": "Pig assault! Charge!", "Larry the Lobster": "Who's ready to pump some iron?", "Stoick the Vast": "For Berk!", "Shrek": "Ogres are like onions!", "Rico": "Kaboom!", "Mater": "Dad-gum! Tow Mater at your service!", "Skips": "Skips is here.", "Tai Lung": "I am the Dragon Warrior!", "Maki Zenin": "I'll smash them all.", "Yuji Itadori": "Black Flash!", "Aoi Todo": "What kind of women are you into?", "Izuku Midoriya": "Detroit Smash!", "Satoru Gojo": "Don't worry. I'm the strongest.", "Starfire": "Starbolt! Glorious!", "Spider-Man": "Your friendly neighborhood Spider-Man!", "All Might": "I am here! Plus Ultra!", "Sully": "Raaawr! Kitty!", "Gon Freecss": "Jajanken! Rock!", "Killua Zoldyck": "Godspeed!", "Stitch": "Ohana means family!"};
+const CATCH={"Shaggy Rogers": "Zoinks, Scoob! Like, you're strong, man!", "Rigby": "Ooooh! Dude, that's awesome!", "Tom": "Yeeeowww!", "Patrick Star": "Is mayonnaise an instrument?", "Ben Tennyson": "It's hero time!", "Peter Griffin": "Hehehehe. Freakin' sweet!", "Hiccup": "Come on, bud, let's fly!", "Jack Sparrow": "Why is the rum always gone? Savvy?", "Mordecai": "Hm hm hm hm! Dude, yes!", "Bugs Bunny": "Eh, what's up, doc?", "Dash Parr": "Too fast for you!", "Sonic": "Gotta go fast!", "Scooby-Doo": "Ruh-roh! Scooby-Dooby-Doo!", "Buford": "Nerd!", "Muscle Man": "Whooo! You know who else lifts? My mom!", "Michelangelo": "Cowabunga, dude!", "Perry the Platypus": "Grrrrrrrr.", "Robin": "Titans, go!", "Ippo Makunouchi": "Dempsey roll!", "Alex the Lion": "Roar! I'm the king of New York!", "Raphael": "Booyah! Raph is here!", "Batman": "I'm Batman.", "Mamoru Takamura": "I'm the champ!", "Inosuke Hashibira": "Pig assault! Charge!", "Larry the Lobster": "Who's ready to pump some iron?", "Stoick the Vast": "For Berk!", "Shrek": "Ogres are like onions!", "Rico": "Kaboom!", "Mater": "Dad-gum! Tow Mater at your service!", "Skips": "Skips is here.", "Tai Lung": "I am the Dragon Warrior!", "Maki Zenin": "I'll smash them all.", "Yuji Itadori": "Black Flash!", "Aoi Todo": "What kind of women are you into?", "Izuku Midoriya": "Detroit Smash!", "Satoru Gojo": "Don't worry. I'm the strongest.", "Starfire": "Starbolt! Glorious!", "Spider-Man": "Your friendly neighborhood Spider-Man!", "All Might": "I am here! Plus Ultra!", "Sully": "Raaawr! Kitty!", "Gon Freecss": "Jajanken! Rock!", "Killua Zoldyck": "Godspeed!", "Stitch": "Ohana means family!", "Courage": "The things I do for love!", "Jerry": "Catch me if you can!", "Tigger": "Bouncing is what Tiggers do best!", "Beast Boy": "Dude! Time to go beast mode!", "Road Runner": "Beep beep!", "Knuckles": "I'm the toughest of them all!", "Hinata Shoyo": "I can fly!", "Zenitsu Agatsuma": "Thunderclap and Flash!", "Minato Namikaze": "The Yellow Flash is here!", "Finn": "What time is it? Adventure time!", "Aang": "Yip yip!", "Po": "Skadoosh!", "Nightwing": "No strings on me tonight.", "Tanjiro Kamado": "Set your heart ablaze!", "Rock Lee": "Hard work beats talent!", "Roronoa Zoro": "I'll be the world's greatest swordsman!", "Levi Ackerman": "Give up on your dreams? No. Lift.", "Toji Fushiguro": "No cursed energy needed.", "Homer Simpson": "Mmm... donuts.", "Johnny Bravo": "Whoa, mama!", "Popeye": "I yam what I yam!", "Cyborg": "Booyah!", "Mr. Incredible": "Showtime!", "Hercules": "I can go the distance!", "The Thing": "It's clobberin' time!", "Supergirl": "Up, up and away!", "Hulk": "Hulk smash!", "Saitama": "100 push-ups, 100 sit-ups, 100 squats!", "Tarzan": "Aah-ee-aah-ee-aaah!", "Ryu": "Hadouken!", "Baki Hanma": "I'll surpass my father!", "Cat Noir": "Cataclysm!", "Ferb Fletcher": "I know what we are lifting today.", "Squidward": "Ah, the sweet sound of gains.", "Officer Earl": "I've got my eye on you!", "Kento Nanami": "I am now working overtime.", "Tengen Uzui": "Let's make this flashy!", "Captain America": "I can do this all day.", "Iron Man": "I am Iron Man.", "Jorgen Von Strangle": "You are puny! Lift more!", "Superman": "This looks like a job for Superman!", "Joker": "Why so serious?", "Danny Phantom": "Going ghost!", "Black Widow": "I never miss a session.", "Choso": "I'm the big brother!", "Wolverine": "I'm the best there is at what I do.", "Deadpool": "Maximum effort!", "Akaza": "Become strong! Stronger!", "Catwoman": "Purr-fect.", "Puss in Boots": "Fear me, if you dare!", "Death": "Why don't you pick up those weights?", "Richard Watterson": "Is it lunchtime yet?", "Donald Duck": "Aw, phooey!", "Tony the Tiger": "They're gr-r-reat!"};
 
 /* ---------- stats ---------- */
 function bestBy(){const m={};for(const w of W)for(const it of w.items)for(const s of it.sets){if(s.done===false)continue;const v=e1(s.w,s.r);if(v&&(!m[it.ex]||v>m[it.ex].e))m[it.ex]={e:v,w:+s.w,r:+s.r,d:w.date}}return m}
@@ -2015,10 +2071,10 @@ $('picIn').addEventListener('change',async e=>{
 });
 /* bulk import: match each file name to a character */
 const norm=t=>String(t).toLowerCase().replace(/\.[a-z0-9]+$/,'').replace(/[^a-z0-9]/g,'');
-const ALIAS={'Ben Tennyson':['ben10'],'Jack Sparrow':['sparrow'],'Michelangelo':['mikey'],'Raphael':['raph'],'Yuji Itadori':['itadori'],'Izuku Midoriya':['deku','midoriya'],'Satoru Gojo':['gojo'],'Spider-Man':['spidey','peterparker'],'Sully':['sulley','sullivan'],'Aoi Todo':['todo'],'Mamoru Takamura':['takamura'],'Inosuke Hashibira':['inosuke'],'Maki Zenin':['maki'],'Killua Zoldyck':['killua'],'Gon Freecss':['gon'],'Tom':['tomcat']};
+const ALIAS={'Ben Tennyson':['ben10'],'Jack Sparrow':['sparrow'],'Michelangelo':['mikey'],'Raphael':['raph'],'Yuji Itadori':['itadori'],'Izuku Midoriya':['deku','midoriya'],'Satoru Gojo':['gojo'],'Spider-Man':['spidey','peterparker'],'Sully':['sulley','sullivan'],'Aoi Todo':['todo'],'Mamoru Takamura':['takamura'],'Inosuke Hashibira':['inosuke'],'Maki Zenin':['maki'],'Killua Zoldyck':['killua'],'Gon Freecss':['gon'],'Tom':['tomcat'],'Courage':['cowardlydog'],'Road Runner':['roadrunner'],'Tony the Tiger':['tonytiger'],'Squidward':['handsomesquidward'],'Death':['deathwolf'],'Cat Noir':['chatnoir'],'Joker':['thejoker']};
 function heroKeys(){const words={};for(const h of HEROES)for(const w of h[0].split(/[\s-]+/)){const k=norm(w);if(k.length>=3&&k!=='the'&&k!=='man')words[k]=(words[k]||0)+1}
  return HEROES.map(h=>[h[0],[norm(h[0]),...h[0].split(/[\s-]+/).map(norm).filter(k=>words[k]===1),...(ALIAS[h[0]]||[])]])}
-function matchHero(fname){const f=norm(fname);let best=null,len=0;for(const [n,keys] of heroKeys())for(const k of keys)if(k&&f.includes(k)&&k.length>len){best=n;len=k.length}return best}
+function matchHero(fname){const f=norm(fname);let best=null,len=0;for(const [n,keys] of heroKeys())for(const k of keys)if(k&&(k.length>2?f.includes(k):f===k)&&k.length>len){best=n;len=k.length}return best}
 let pend=[];
 $('picsIn').addEventListener('change',async e=>{
  const files=[...e.target.files];e.target.value='';if(!files.length)return;
