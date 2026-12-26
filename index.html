@@ -2184,6 +2184,12 @@ async function shareDlg(card){const n=++SHN;SHF=null;openD(`<div id="shr"><div c
  let b;try{b=await shareDraw(card)}catch(e){if(n===SHN&&$('shM'))$('shM').textContent='The picture couldn’t be made here. Check your internet and try again.';return}
  if(n!==SHN||!$('shr'))return;SHF=new File([b],'anabola-'+today()+'.png',{type:'image/png'});if(SHU)URL.revokeObjectURL(SHU);SHU=URL.createObjectURL(b);let can=false;try{can=!!(navigator.canShare&&navigator.canShare({files:[SHF]}))}catch{}
  $('shr').innerHTML=`<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h2>Share</h2><button class="ghost" data-act="close">Close</button></div><img class="shi" src="${SHU}" alt="Comic picture: ${esc(card.t)} ${esc(card.l.map(r=>r.join(', ')).join('; '))}"><div class="row">${can?'<button class="pri" data-act="shSend">Send to friends</button>':''}<button ${can?'':'class="pri"'} data-act="shSave">Save picture</button></div><p class="small mute2" id="shM" role="status" style="margin:0">You can also press and hold the picture.</p>`}
+/* inside Claude a page can't save files itself, so the picture is handed over; on the phone copy it is a normal download */
+let DLD=null;if(window.claude?.use)claude.use('downloads').then(d=>{DLD=d}).catch(()=>{});
+function shSave(){const say=t=>{if($('shM'))$('shM').textContent=t};if(!SHF)return;
+ if(DLD){DLD.save({filename:SHF.name,data:SHF}).then(()=>say('Saved!')).catch(e=>say(e&&e.code==='declined'?'Not saved.':'Saving didn’t work here. Press and hold the picture instead.'));return}
+ if(window.claude?.use){say('Saving isn’t available here. Press and hold the picture instead.');return}
+ const a=document.createElement('a');a.href=SHU;a.download=SHF.name;document.body.append(a);a.click();a.remove()}
 function unlCard(n){const h=hero(n),u=(S.unl||{})[n];return {t:'New unlock!',h,l:[[h[1],n,u?`Beaten with ${exName(u.l[0].ex)} ${setTxt(u.l[0].ex,u.l[0])}${u.l.length>1?' and more':''}`:TAG[catOf(h)]]]}}
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const ex=+b.dataset.ex,I=+b.dataset.i,J=+b.dataset.j,k=+b.dataset.k,d=+b.dataset.d;
@@ -2215,7 +2221,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  case 'shUnl':shareDlg(unlCard(b.dataset.h));break;
  case 'shRec':{const r=records().filter(r=>r.ex===ex&&ym(r.d)===RC).pop();if(r)shareDlg({t:'New record!',h:star().h,l:[[exName(ex),recTxt(r),recOld(r)]]});break}
  case 'shSend':navigator.share({files:[SHF],title:'Anabola'}).catch(e=>{if(e&&e.name!=='AbortError'&&$('shM'))$('shM').textContent='Sharing didn’t open. Use Save picture instead.'});break;
- case 'shSave':{const a=document.createElement('a');a.href=SHU;a.download=SHF.name;document.body.append(a);a.click();a.remove();break}}});
+ case 'shSave':shSave();break}});
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='wuW')wuDraw();if(t.id==='bwW')$('bwErr').textContent='';if(EW&&t.dataset.en)EW[t.dataset.en]=t.value;
  if(EW&&t.dataset.eg){const [i,j,f]=t.dataset.eg.split(','),s=EW.items[i].sets[j];s[f]=t.value;if(f==='w')delete s.pl}});
 
