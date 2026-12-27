@@ -476,6 +476,16 @@ textarea{width:100%;font:inherit;font-size:16px;color:inherit;background:var(--c
 .gdb{width:100%;height:14px;border:3px solid #111;border-radius:8px;background:#fff;overflow:hidden}.gdb i{display:block;height:100%;background:#e8a818}
 #hud .meter{height:auto;overflow:visible}
 .gdw{display:grid;gap:6px;justify-items:center;width:100%;border:3px solid #111;padding:10px;background:#fff6e0;color:#111}
+
+/* extras: switches, balance, quests, streak comic, gold gallery */
+.ftb{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:10px 12px;background:var(--card);color:var(--ink);text-align:left;line-height:1.3}.ftb>span{display:grid;gap:2px;min-width:0}.ftb small{font-weight:500;font-size:14px}.ftw{flex:none;position:relative;width:54px;height:30px;border:3px solid var(--edge);border-radius:16px;background:var(--soft)}.ftw::after{content:"";position:absolute;left:2px;top:2px;width:20px;height:20px;border-radius:50%;background:#fff;border:2px solid #111;box-sizing:border-box}.ftb[aria-checked=true] .ftw{background:#2fa35a}.ftb[aria-checked=true] .ftw::after{left:26px}
+.blr{display:grid;gap:4px;margin-bottom:14px}.blr p{margin:0}.blr em{font:400 24px/1 Bangers,Impact,sans-serif}.blb{height:20px;border:3px solid #111;background:var(--blue);overflow:hidden}.blb i{display:block;height:100%;background:var(--red);border-right:3px solid #111;box-sizing:border-box}.blb.no{background:var(--soft)}.blb.no i{background:none}
+.blt{display:grid;gap:10px;border-top:2px dashed var(--line);padding-top:12px}.bls{display:grid;grid-template-columns:84px minmax(0,1fr);gap:12px;align-items:center}.bls .skf{width:84px}.bls>div{display:grid;gap:4px;justify-items:start;line-height:1.25}#bal{scroll-margin-top:calc(76px + env(safe-area-inset-top,0px))}
+.xtr{display:grid;gap:16px;margin-top:24px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));align-items:start}
+.qsl{display:grid;gap:10px}.qs{display:grid;grid-template-columns:60px minmax(0,1fr);gap:12px;align-items:center;padding:10px;border:2.5px solid var(--edge);background:var(--card);color:var(--ink);text-align:left}.qs.got{background:light-dark(#dff3e7,#173023)}.qsb{display:grid;gap:2px;line-height:1.25;min-width:0}.qsb small{font-size:14px}.qsb>span{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:500}.qsb .ghost{min-height:44px;padding:0 12px;margin:6px 0 0}.qs .skb{background:#fff;border-color:#111}
+.gls1 .qsb>span{display:block}.gls1 .qsb>b{display:flex;justify-content:space-between;gap:8px}.gls1 em{font-style:normal}.gls1 .skb em{background:#e8a818}.qs .badge{border:2.5px solid #111}
+.stg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.stp{position:relative;aspect-ratio:3/4;border:3px solid #111;background:var(--ic,#fff);color:#111;overflow:hidden;display:grid;place-items:center}.stp .sta{position:absolute;inset:0}.sta svg{width:100%;height:100%;display:block}.stc,.stf{position:absolute;z-index:2;left:0;background:#ffd23f;border:solid #111;font-size:13px;font-weight:700;line-height:1.15;padding:3px 6px}.stc{top:0;border-width:0 2.5px 2.5px 0}.stf{right:0;bottom:0;background:#fff;border-width:2.5px 0 0;text-align:center}.stp>b{font:400 clamp(30px,9vw,46px)/1 Bangers,Impact,sans-serif}.stp.now{background:#fff;border-style:dashed}.stp.rest{background:#bcd4f5}#stkD,#galD{display:grid;gap:14px}
+.galg{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}.galg button{display:grid;justify-items:center;align-content:start;gap:6px;padding:8px 4px;background:linear-gradient(#fff6d0,#f3c64a);color:#111;line-height:1.15;font-size:14px}.galg .badge{width:76px;height:76px;border:2.5px solid #111}.gale{border:3px dashed var(--edge);padding:26px 12px;text-align:center;font-weight:700}
 </style>
 </head>
 <body>
@@ -2154,6 +2164,7 @@ function vToday(){
  </section>
  <h3 style="margin-bottom:10px">Quick start a routine</h3>
  ${S.routines.length?`<div class="grid">${S.routines.map(r=>`<div class="card row" style="flex-wrap:nowrap">${badge(hero(r.hero),48)}<div style="flex:1"><b>${esc(r.name)}</b><div class="small mute">${r.items.length} exercises</div></div><button class="pri" data-act="startR" data-id="${r.id}">Start</button></div>`).join('')}</div>`:'<p class="mute">No routines yet. Build one in Routines.</p>'}
+ ${ftOn('stk')||ftOn('qst')?`<div class="xtr">${qCard()}${stkCard()}</div>`:''}
  <h3 style="margin:24px 0 10px">Recent workouts</h3>
  ${recent.length?`<div class="grid">${recent.map(wCard).join('')}</div>${W.length>recent.length?`<p><button data-act="wAll">See all ${W.length} workouts</button></p>`:''}`:'<p class="mute">Nothing logged yet.</p>'}`;
 }
@@ -2280,7 +2291,7 @@ function vProgress(){
  const cb=coreBest(),have=cb.filter(c=>c.best),top=have.length?have.reduce((a,b)=>b.best.e>a.best.e?b:a):null;
  const sc=score(),bw=S.bw||0,pct=v=>bw?Math.round(v/bw*100)+'%':'—',maxPct=Math.max(150,...have.map(c=>c.best.e/bw*100)),m=e1(calc.w,calc.r);
  return `<div class="card" style="margin-bottom:16px">${bwCard()}</div>
- ${jumpBar()}${isCard()}${goalsCard()}${W.length?muscleCard():''}${measCard()}${phCard()}${recapCard()}${storyCard()}${badgeCard()}
+ ${jumpBar()}${isCard()}${goalsCard()}${W.length?muscleCard():''}${balCard()}${measCard()}${phCard()}${recapCard()}${storyCard()}${badgeCard()}
  <section class="hero"><div class="card" style="background:var(--blue);color:#fff;border:0">
   <div class="small" style="opacity:.85">Strongest core lift</div>
   ${top?`<h2 style="font-size:clamp(32px,5vw,46px)">${top.n}</h2>${bw?`<div class="big">${pct(top.best.e)}<span style="font-family:Barlow;font-size:18px"> of bodyweight</span></div>`:'<p style="margin:4px 0">Enter your bodyweight above to see this as a % of bodyweight.</p>'}
@@ -2299,7 +2310,7 @@ function calcOut(m){if(!m)return '<p class="mute">Enter a weight and reps.</p>';
 const chartRO=new ResizeObserver(()=>drawChart());
 const TAG={w:'Lifting',k:'Calisthenics',p:'Plyo'};
 function colHTML(){const f=S.colF||'all',all=HEROES.filter(h=>UNL.has(h[0])),list=(f==='all'?all:all.filter(h=>catOf(h)===f)).reverse(),cur=star().h;
- return `<section id="col" class="card colc" style="margin-bottom:16px"><h2 style="margin-bottom:6px">Your collection</h2>
+ return `<section id="col" class="card colc" style="margin-bottom:16px"><h2 style="margin-bottom:6px">Your collection</h2>${ftOn('gld')?'<button data-act="galO" class="galb">★ Gold gallery</button>':''}
  <p class="small mute2" style="margin:0 0 10px">${all.length} of ${HEROES.length} characters unlocked, ${GLD.size} in gold. Each one belongs to a single category and can only be unlocked there. Tap one to open their page.</p>
  <div class="catrow" role="group" aria-label="Show characters from">${[['all','All',all.length,HEROES.length],...STY.map(x=>[x.k,x.n,all.filter(h=>catOf(h)===x.k).length,poolOf(x.k).length])].map(([k,n,c,t])=>`<button class="chip ${k===f?'on':''}" data-act="colF" data-k="${k}" aria-pressed="${k===f}">${n} <span class="mute small">${c}/${t}</span></button>`).join('')}</div>
  ${list.length?`<div class="cgrid">${list.map(h=>`<button class="cchar ${h===cur?'cur':''}" data-act="chr" data-h="${esc(h[0])}" aria-label="${esc(h[0])}, ${TAG[catOf(h)]}. Open their page">${badge(h,72)}<b>${esc(h[0])}</b><span class="small mute2">${esc(h[1])}</span>
@@ -2577,18 +2588,18 @@ function muscleCard(){const t=parseD(today()),m={},s2={};for(const w of W){const
  ${row('var(--red)','Trained',hit,x=>`<b>${cap(x)}</b> ${m[x]} set${m[x]===1?'':'s'}`)}${row('var(--ms)','Helped out',also,cap)}${row('var(--mi)','Missed',miss,cap)}${miss.length||also.length?'':'<p><b>You hit everything!</b></p>'}</div>`}
 
 /* ---------- badges ---------- */
-const BDG=[['wk','Workouts',[1,10,25,50,100,200],'#ffd23f'],['lb','Pounds lifted',[1e4,5e4,1e5,5e5,1e6],'#7fd3ff'],['st','Weeks in a row',[2,4,8,12,26],'#ff9b54'],['rc','New records',[1,10,25,50],'#ff7b7b'],['ch','Characters',[1,10,25,50,HEROES.length],'#9be38a'],['ex','Different exercises',[10,25,50],'#c9a6ff'],['gl','Goals reached',[1,5,10],'#ffb3d9']];
+const BDG=[['wk','Workouts',[1,10,25,50,100,200],'#ffd23f'],['lb','Pounds lifted',[1e4,5e4,1e5,5e5,1e6],'#7fd3ff'],['st','Weeks in a row',[2,4,8,12,26],'#ff9b54'],['rc','New records',[1,10,25,50],'#ff7b7b'],['ch','Characters',[1,10,25,50,HEROES.length],'#9be38a'],['ex','Different exercises',[10,25,50],'#c9a6ff'],['gl','Goals reached',[1,5,10],'#ffb3d9'],['qs','Quests done',[1,10,25,50],'#ffe9a8']];
 const kN=n=>n>=1e6?n/1e6+'M':n>=1e4?n/1e3+'K':String(n);
 function badges(){const so=[...W].sort(byDay),D={},V={};
  D.wk=so.map(w=>w.date);V.wk=so.length;let v=0;const cum=so.map(w=>[v+=wVol(w),w.date]);V.lb=v;
  const mon=d=>{const x=parseD(d);x.setDate(x.getDate()-(x.getDay()+6)%7);return Math.round(Date.UTC(x.getFullYear(),x.getMonth(),x.getDate())/6048e5)};
  const run=[];let n=0,pw=null;for(const w of so){const k=mon(w.date);if(k===pw)continue;n=pw!=null&&k===pw+1?n+1:1;pw=k;if(!run[n])run[n]=w.date}V.st=pw!=null&&mon(today())-pw<2?n:0;
  D.rc=records().map(r=>r.d);D.ch=Object.values(S.unl||{}).map(u=>u.d).sort();const ex={};for(const w of so)for(const i of w.items)if(!ex[i.ex])ex[i.ex]=w.date;D.ex=Object.values(ex);
- D.gl=[...(S.gOld||[]),...(S.goals||[]).map(gDone).filter(Boolean)].sort();for(const k of ['rc','ch','ex','gl'])V[k]=D[k].length;
- return BDG.flatMap(([k,t,L,c])=>L.map((x,i)=>({id:k+x,k,t,n:x,c,i,v:V[k],d:k==='lb'?(cum.find(q=>q[0]>=x)||[])[1]:k==='st'?run[x]:D[k][x-1]})))}
-const bName=b=>b.k==='ch'&&b.n===HEROES.length?'Every character':b.n===1?({wk:'First workout',rc:'First record',ch:'First character',gl:'First goal'})[b.k]:`${b.n.toLocaleString()} ${({wk:'workouts',lb:'lb lifted',st:'weeks in a row',rc:'records',ch:'characters',ex:'exercises tried',gl:'goals reached'})[b.k]}`;
+ D.gl=[...(S.gOld||[]),...(S.goals||[]).map(gDone).filter(Boolean)].sort();D.qs=qDays();for(const k of ['rc','ch','ex','gl','qs'])V[k]=D[k].length;
+ return BDG.filter(b=>b[0]!=='qs'||ftOn('qst')||V.qs).flatMap(([k,t,L,c])=>L.map((x,i)=>({id:k+x,k,t,n:x,c,i,v:V[k],d:k==='lb'?(cum.find(q=>q[0]>=x)||[])[1]:k==='st'?run[x]:D[k][x-1]})))}
+const bName=b=>b.k==='ch'&&b.n===HEROES.length?'Every character':b.n===1?({wk:'First workout',rc:'First record',ch:'First character',gl:'First goal',qs:'First quest'})[b.k]:`${b.n.toLocaleString()} ${({wk:'workouts',lb:'lb lifted',st:'weeks in a row',rc:'records',ch:'characters',ex:'exercises tried',gl:'goals reached',qs:'quests done'})[b.k]}`;
 const poly=(n,r1,r2,o=0)=>Array.from({length:n},(_,i)=>{const a=(i/n)*2*Math.PI-Math.PI/2+o,r=i%2?r2:r1;return (50+r*Math.cos(a)).toFixed(1)+','+(50+r*Math.sin(a)).toFixed(1)}).join(' ');
-const BSH={wk:`<polygon points="${poly(24,44,35)}"/>`,lb:'<circle cx="50" cy="50" r="42"/><circle cx="50" cy="50" r="33" class="in"/>',st:'<path d="M50 6L88 18V50C88 74 68 88 50 95C32 88 12 74 12 50V18Z"/>',rc:`<polygon points="${poly(10,47,29)}"/>`,ch:`<polygon points="${poly(6,44,44)}"/>`,ex:'<rect x="15" y="15" width="70" height="70" rx="12" transform="rotate(8 50 50)"/>',gl:'<circle cx="50" cy="50" r="42"/><circle cx="50" cy="50" r="35" class="in"/><circle cx="50" cy="50" r="28" class="in"/>'};
+const BSH={wk:`<polygon points="${poly(24,44,35)}"/>`,lb:'<circle cx="50" cy="50" r="42"/><circle cx="50" cy="50" r="33" class="in"/>',st:'<path d="M50 6L88 18V50C88 74 68 88 50 95C32 88 12 74 12 50V18Z"/>',rc:`<polygon points="${poly(10,47,29)}"/>`,ch:`<polygon points="${poly(6,44,44)}"/>`,ex:'<rect x="15" y="15" width="70" height="70" rx="12" transform="rotate(8 50 50)"/>',gl:'<circle cx="50" cy="50" r="42"/><circle cx="50" cy="50" r="35" class="in"/><circle cx="50" cy="50" r="28" class="in"/>',qs:'<path d="M50 5L95 50L50 95L5 50Z"/><path d="M50 17L83 50L50 83L17 50Z" class="in"/>'};
 const sticker=b=>{const t=kN(b.n);return `<svg class="stk ${b.d?'':'off'}" viewBox="0 0 100 100" aria-hidden="true"><g class="wh">${BSH[b.k]}</g><g style="fill:${b.d?b.c:'#cfcbd8'}" class="sh">${BSH[b.k]}</g><text x="50" y="${b.k==='rc'?62:63}" text-anchor="middle" style="font-size:${t.length>3?25:t.length>2?30:38}px">${t}</text></svg>`};
 let BALL=false;
 function badgeCard(){const L=badges(),got=L.filter(b=>b.d).sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:b.n-a.n),nx=BDG.map(([k])=>L.find(b=>b.k===k&&!b.d)).filter(Boolean),show=BALL?[...got,...L.filter(b=>!b.d)]:[...got.slice(0,6),...nx.sort((a,b)=>b.v/b.n-a.v/a.n).slice(0,3)];
@@ -2778,8 +2789,8 @@ function yearDlg(y){YR=y;const now=+today().slice(0,4),D=yearData(y),first=+W.re
 function storyCard(){if(!W.length)return '';const y=today().slice(0,4);return `<div class="card" id="story" style="margin-bottom:16px"><h3>Your story</h3><p class="mute2" style="margin:10px 0">Everything you’ve done, told as a comic. It grows as you train.</p><div class="row"><button class="pri" data-act="osOpen">Read my origin story</button><button data-act="yrGo" data-y="${y}">${y} in review</button></div></div>`}
 
 
-const PCH=[['comics','Comics'],['goals','Goals'],['mweek','Muscles'],['charts','Strength'],['meas','Body'],['ph','Photos'],['story','Story'],['badges','Badges']];
-const jumpBar=()=>`<div class="jmp" role="group" aria-label="Jump to">${PCH.filter(([i])=>W.length||!['mweek','story','charts','comics'].includes(i)).map(([i,n])=>`<button class="chip" data-act="pj" data-k="${i}">${n}</button>`).join('')}</div>`;
+const PCH=[['comics','Comics'],['goals','Goals'],['mweek','Muscles'],['bal','Balance'],['charts','Strength'],['meas','Body'],['ph','Photos'],['story','Story'],['badges','Badges']];
+const jumpBar=()=>`<div class="jmp" role="group" aria-label="Jump to">${PCH.filter(([i])=>(i!=='bal'||W.length&&ftOn('bal'))&&(W.length||!['mweek','story','charts','comics'].includes(i))).map(([i,n])=>`<button class="chip" data-act="pj" data-k="${i}">${n}</button>`).join('')}</div>`;
 
 $('phIn').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)phPick(f)});
 document.addEventListener('change',e=>{const v=e.target.dataset&&e.target.dataset.ph;if(v){if(v==='A')PHA=+e.target.value;else PHB=+e.target.value;phDraw()}});
@@ -2976,6 +2987,121 @@ function goldCard(h){const n=h[0],k=catOf(h),got=GLD.has(n),u=(S.unl||{})[n],on=
  const c=(v,t,u,dis)=>`<button class="gdo ${(v==='g')===on?'on':''}" data-act="look" data-h="${esc(n)}" data-v="${v}" aria-pressed="${(v==='g')===on}" ${dis?'disabled':''}><span class="badge" style="width:72px;height:72px">${COMIC.cover(h,{mode:'mini',photo:u})}</span><b>${t}</b></button>`;
  return `<div class="gdc"><div class="gdr">${c('c','Classic',picUrl(h,1))}${c('g',got?'Gold':'🔒 Gold',goldPic(h),!got)}</div>${got?'<p>Mastered! Pick which one you want to see in the app.</p>':`<p><b>Two ways to turn them gold</b></p><div class="gdw"><b>1. Make it feel easy, in 2 workouts</b><p>${how}</p><div class="gdb" role="img" aria-label="${Math.floor(pc)}% of the way, counting only sets marked Easy"><i style="width:${pc.toFixed(0)}%"></i></div><small>${ec} of 2 workouts done. Your best Easy so far: ${(G1[k]||0).toFixed(2)}× of ${h[2]}×</small></div>${u&&u.l&&u.l.length?`<div class="gdw"><b>2. Beat ${u.l.length>1?'the sets':'the set'} that unlocked them, in 2 workouts</b>${u.l.map(o=>{const c=Math.min(GWK,beatBy(o));return `<p>${beatTxt(o)}<br><small>${c>=GWK?'✅ ':''}${c} of ${GWK} workouts done</small></p>`}).join('')}</div>`:''}`}</div>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act=look]');if(!b||b.disabled)return;const n=b.dataset.h;S.look=S.look||{};if(b.dataset.v==='c')S.look[n]='c';else delete S.look[n];saveS();paintArt.k='';render();$('chr')?.querySelector(`[data-act=look][data-v=${b.dataset.v}]`)?.focus({preventScroll:true})});
+
+/* ---------- features that can be switched off in Settings ---------- */
+const FT=[['bal','Muscle balance check','Compares push to pull and upper to lower body. On Progress.'],['qst','Character quests','Small weekly challenges from characters you’ve unlocked. On Workout.'],['stk','Streak comic','A new panel for each week you hit your planned days. On Workout.'],['gld','Gold gallery','Your gold characters, and how close the others are. On Ranks.']];
+const ftOn=k=>!(S.ft&&S.ft[k]===0);
+const ftSet=()=>`<div class="setg" id="ftS"><h3>Extras</h3><p class="small mute">Turn off anything you don’t use. Nothing you’ve earned is lost.</p>${FT.map(([k,n,t])=>`<button class="ftb" role="switch" aria-checked="${ftOn(k)}" data-act="ftT" data-k="${k}"><span><b>${n}</b><small>${t}</small></span><i class="ftw" aria-hidden="true"></i></button>`).join('')}</div>`;
+/* weeks start on Monday, named by that day */
+const monOf=d=>{const x=parseD(d);x.setDate(x.getDate()-(x.getDay()+6)%7);return ymd(x)},plusD=(d,n)=>{const x=parseD(d);x.setDate(x.getDate()+n);return ymd(x)};
+const inWk=(m,L=W)=>{const e=plusD(m,7);return L.filter(w=>w.date>=m&&w.date<e).sort(byDay)};
+const doneS=it=>it.sets.filter(s=>s.done!==false);
+const lifty=ex=>EX[ex]&&!'scx'.includes(EX[ex][1]);
+const pcBar=(p,l)=>`<i class="skb" role="img" aria-label="${l}"><em style="width:${Math.round(p*100)}%"></em></i>`;
+
+/* ---------- muscle balance: sets of the last 28 days, each counted once by its main muscle ---------- */
+const BSD={push:['chest','shoulders','triceps'],pull:['lats','middle back','biceps','traps','forearms'],lower:['quadriceps','hamstrings','glutes','calves','adductors','abductors','lower back']};
+const REARX=/rear delt|rear lateral|reverse fly|face pull/i;
+const BSX={chest:[44,223,575,346],shoulders:[245,781,674],triceps:[838,211],lats:[871,567],'middle back':[634,490,80,358],biceps:[225,311],quadriceps:[48,419,248,231,95],hamstrings:[611,455,800],glutes:[52,1031,694],calves:[761,763]};
+const BMIN=12;
+function balance(){const c={push:0,pull:0,lower:0},m={},from=plusD(today(),-27),eq=new Set(),did=new Set();
+ for(const w of W)for(const it of w.items){const e=EX[it.ex];if(!lifty(it.ex))continue;did.add(it.ex);if(w.date>=plusD(today(),-60))eq.add(e[4]);if(w.date<from||w.date>today())continue;
+  const n=doneS(it).length,x=e[2][0],s=REARX.test(e[0])?'pull':Object.keys(BSD).find(k=>BSD[k].includes(x));if(!s)continue;c[s]+=n;if(x)m[x]=(m[x]||0)+n}
+ const up=c.push+c.pull,out={c,up,pairs:[]};
+ const pair=(a,b,na,nb,want)=>{const t=na+nb,lo=na<nb?a:b,r=Math.min(na,nb)/Math.max(na,nb,1);return {a,b,na,nb,ok:t<BMIN?null:r>=want,lo,add:Math.max(1,Math.ceil((Math.max(na,nb)*want-Math.min(na,nb))/4)),r:r/want}};
+ out.pairs=[pair('push','pull',c.push,c.pull,.75),pair('upper','lower',up,c.lower,.5)];
+ /* the least trained muscle of the side that is behind, with something you already do or have the gear for */
+ const used=new Set(),pick=side=>{const s=side==='upper'?(c.push<c.pull?'push':'pull'):side,M=BSD[s].filter(x=>BSX[x]&&!used.has(x)).sort((a,b)=>(m[a]||0)-(m[b]||0));if(!M.length)return null;const x=M[0];used.add(x);
+  const ex=BSX[x].map((i,k)=>[i,(isFav(i)?3:0)+(did.has(i)?2:0)+(eq.has(EX[i][4])?1:0)-k*.1]).sort((a,b)=>b[1]-a[1])[0][0];return {x,ex,n:m[x]||0}};
+ const bad=out.pairs.filter(p=>p.ok===false).sort((a,b)=>a.r-b.r);out.tips=bad.length?(bad.length>1?bad.map(p=>pick(p.lo)):[pick(bad[0].lo),pick(bad[0].lo)]).filter(Boolean):[];out.bad=bad;return out}
+const BNM={push:'Push',pull:'Pull',upper:'Upper body',lower:'Lower body'};
+function balCard(){if(!ftOn('bal')||!W.length)return '';const B=balance();
+ const row=p=>{const t=p.na+p.nb,a=t?p.na/t*100:50;return `<div class="blr"><div class="row" style="justify-content:space-between"><b>${BNM[p.a]} <em>${p.na}</em></b><b><em>${p.nb}</em> ${BNM[p.b]}</b></div><div class="blb ${t?'':'no'}" role="img" aria-label="${BNM[p.a]} ${p.na} sets, ${BNM[p.b]} ${p.nb} sets"><i style="width:${a}%"></i></div>
+  <p class="small">${p.ok==null?'Not enough sets yet to compare.':p.ok?'✓ Balanced':`<b>${BNM[p.lo]} is falling behind.</b> About ${p.add} more set${p.add===1?'':'s'} a week would even it out.`}</p></div>`};
+ return `<div class="card" id="bal" style="margin-bottom:16px"><h3>Muscle balance</h3><p class="small mute2" style="margin:10px 0">Sets you did in the last 4 weeks.</p>${B.pairs.map(row).join('')}
+ ${B.tips.length?`<div class="blt"><b>Try adding</b>${B.tips.map(t=>`<div class="bls"><button class="skf" data-act="info" data-ex="${t.ex}" aria-label="How to do ${esc(exName(t.ex))}">${fig(t.ex)}</button><div><b>${esc(exName(t.ex))}</b><span class="small">${cap(t.x)}: ${t.n?`only ${t.n} set${t.n===1?'':'s'}`:'no sets'} in 4 weeks</span><button class="pri" data-act="skAdd" data-ex="${t.ex}">Add to workout</button></div></div>`).join('')}</div>`:''}</div>`}
+
+/* ---------- character quests: three a week, only from unlocked characters ---------- */
+const QMV={u:['pull-ups',20],d:['dips',20],p:['push-ups',50]},QMG={legs:'legs',back:'back',upper:'chest and shoulders',arms:'arms',core:'core'};
+const QK={w:['v','s:legs','s:back','s:upper','s:arms','n','w'],k:['r:u','r:d','r:p','s:core','x'],p:['j','c','s:legs','w']};
+function qVal(k,L){const [t,x]=k.split(':');if(t==='w')return L.length;if(t==='v')return L.reduce((a,w)=>a+wVol(w),0);if(t==='x')return new Set(L.flatMap(w=>w.items.filter(i=>doneS(i).length).map(i=>i.ex))).size;
+ if(t==='n'){if(!L.length)return 0;const a=L[0].date,b=L[L.length-1].date;return records().filter(r=>r.d>=a&&r.d<=b).length}
+ let n=0;const g=t==='s'&&MGROUPS.find(g=>g[0]===x)[2];for(const w of L)for(const it of w.items){const D=doneS(it),e=EX[it.ex];if(!e)continue;
+  if(t==='r'){const c=CAL[it.ex];if(c&&c[0]===x)n+=D.reduce((a,s)=>a+(+s.r||0),0)}else if(t==='s'){if(lifty(it.ex)&&e[2].some(m=>g.includes(m)))n+=D.length}
+  else if(t==='j'){if(jumpy(it.ex))n+=D.reduce((a,s)=>a+(+s.r||1),0)}else if(t==='c'&&isCardio(it.ex))n+=D.reduce((a,s)=>a+(+s.t||0),0)/60}return Math.floor(n)}
+/* a bit more than your usual week, so it is a stretch but doable */
+function qGoal(k,wk){const [t,x]=k.split(':'),V=[1,2,3,4].map(i=>inWk(plusD(wk,-7*i))).filter(L=>L.length).map(L=>qVal(k,L)),a=V.length?V.reduce((p,q)=>p+q,0)/V.length:0,up=(v,s)=>Math.ceil(v/s)*s,cl=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+ return t==='r'?cl(up(a*1.15,5),QMV[x][1],400):t==='v'?cl(up(a*1.1,1000),5000,2e5):t==='s'?cl(Math.ceil(a*1.1),6,40):t==='j'?cl(up(a*1.15,5),15,150):t==='c'?cl(up(a*1.15,5),20,300):t==='x'?cl(Math.ceil(a+1),6,20):t==='w'?cl(planN()||Math.ceil(a),2,6):1}
+function qTxt(q){const [t,x]=q.k.split(':'),g=q.g.toLocaleString();return t==='r'?`Do ${g} ${QMV[x][0]}`:t==='v'?`Lift ${g} lb in total`:t==='s'?`Do ${g} sets for your ${QMG[x]}`:t==='j'?`Do ${g} box or broad jumps`:t==='c'?`Do ${g} minutes of cardio`:t==='x'?`Do ${g} different exercises`:t==='w'?`Finish ${g} workouts`:'Set a new record'}
+/* how far, and the day it was finished */
+function qAt(q,wk){const L=inWk(wk),v=qVal(q.k,L);let d=null;if(v>=q.g)for(let i=1;i<=L.length;i++)if(qVal(q.k,L.slice(0,i))>=q.g){d=L[i-1].date;break}return {v,d}}
+function qPick(wk,have,no,salt){const pool=[...UNL].map(hero).filter(Boolean),L=inWk(wk),key=h=>isH(wk+salt+h[0]),used=have.map(q=>q.h),sty=have.map(q=>catOf(hero(q.h)));
+ const hs=pool.sort((a,b)=>used.includes(a[0])-used.includes(b[0])||sty.includes(catOf(a))-sty.includes(catOf(b))||key(a)-key(b)),taken=new Set([...have.map(q=>q.k),...no]);
+ for(const h of hs)for(const k of [...QK[catOf(h)]].sort((a,b)=>isH(wk+salt+h[0]+a)-isH(wk+salt+h[0]+b))){if(taken.has(k)||k==='n'&&W.length<3)continue;const g=qGoal(k,wk);if(qVal(k,L)<g)return {h:h[0],k,g}}return null}
+function qSync(){if(!ftOn('qst')||!EX.length||!UNL.size)return;const wk=monOf(today());let Q=S.qs,ch=false;
+ if(!Q||Q.wk!==wk){if(Q&&Q.wk<wk){const f=Q.l.map(q=>({...q,d:qAt(q,Q.wk).d})).filter(q=>q.d);if(f.length)S.qd=[...(S.qd||[]),...f]}Q=S.qs={wk,l:[]};ch=true}
+ const ok=Q.l.filter(q=>UNL.has(q.h));if(ok.length<Q.l.length){Q.l=ok;ch=true}
+ while(Q.l.length<3){const q=qPick(wk,Q.l,[],'');if(!q)break;Q.l.push(q);ch=true}if(ch)saveS()}
+const qNow=()=>S.qs&&EX.length?S.qs.l.filter(q=>UNL.has(q.h)).map(q=>({...q,...qAt(q,S.qs.wk)})):[];
+const qDays=()=>[...(S.qd||[]).map(q=>q.d),...qNow().filter(q=>q.d).map(q=>q.d)].sort();
+function qSwap(i){const Q=S.qs,q=Q&&Q.l[i];if(!q||qAt(q,Q.wk).d)return;Q.n=(Q.n||0)+1;const n=qPick(Q.wk,Q.l.filter((_,j)=>j!==i),[q.k],'s'+Q.n);if(n){Q.l[i]=n;saveS()}render();document.querySelector(`[data-act=qSw][data-i="${i}"]`)?.focus({preventScroll:true})}
+function qCard(){if(!ftOn('qst'))return '';qSync();const L=qNow(),left=7-(parseD(today()).getDay()+6)%7,n=qDays().length;
+ return `<div class="card" id="qst"><h3>Character quests</h3>${L.length?`<p class="small mute2" style="margin:10px 0">${left===1?'Last day!':left+' days left.'} New ones every Monday.${n?` You’ve finished <b>${n}</b> so far.`:''}</p><div class="qsl">${L.map((q,i)=>`<div class="qs ${q.d?'got':''}">${badge(hero(q.h),60)}<div class="qsb"><small>${esc(q.h)}</small><b>${qTxt(q)}${q.d?'':' this week'}</b>${q.d?'<span>✓ Quest complete!</span>':`${pcBar(Math.min(1,q.v/q.g),`${q.v} of ${q.g}`)}<span>${q.v.toLocaleString()} of ${q.g.toLocaleString()}<button class="ghost" data-act="qSw" data-i="${i}" aria-label="Swap this quest: ${esc(qTxt(q))}">Swap</button></span>`}</div></div>`).join('')}</div>`:'<p style="margin:10px 0 0">Unlock your first character and they’ll start giving you challenges.</p>'}</div>`}
+
+/* ---------- streak comic: a panel for every week you trained as many days as you planned ---------- */
+const planN=()=>DAYS.filter(d=>routine((S.plans.A||{})[d])).length;
+/* the plan of each week is remembered, so changing it later never rewrites the past */
+function stkSync(){const n=planN(),cur=monOf(today());if(!S.stk&&!n)return;const K=S.stk||{w:{}},w=K.w;let ch=!S.stk;
+ const first=W.length?monOf(W.reduce((a,x)=>x.date<a?x.date:a,today())):cur;if(ch)for(let m=first;m<cur;m=plusD(m,7))w[m]=n;
+ const last=Object.keys(w).sort().pop();if(last&&last<cur)for(let m=plusD(last,7);m<cur;m=plusD(m,7)){w[m]=w[last];ch=true}
+ if(w[cur]!==n){w[cur]=n;ch=true}if(ch){S.stk=K;saveS()}}
+function stkRun(){const cur=monOf(today()),w=S.stk&&S.stk.w||{},rest=S.stkR||{},D={};for(const x of W)(D[monOf(x.date)]=D[monOf(x.date)]||new Set()).add(x.date);
+ const ks=[...Object.keys(D),...Object.keys(w)].sort(),out=[];let run=[],best=0,hits=0;
+ for(let m=ks[0]||cur;m<=cur;m=plusD(m,7)){const n=w[m]??planN(),d=D[m]?D[m].size:0,st=n&&d>=n?'hit':rest[m]?'rest':!n?'':m===cur?'now':'miss';
+  if(st==='hit'){hits++;run.push({m,n,d,st,k:hits});best=Math.max(best,hits)}else if(st==='rest'){if(hits)run.push({m,n,d,st})}else if(st==='miss'){run=[];hits=0}if(m===cur)out.push({m,n,d,st})}
+ return {run,hits,best,now:out[0]||{m:cur,n:planN(),d:0,st:''}}}
+function stkP(p,tag='div'){if(p.st==='rest')return `<div class="stp rest"><span class="stc">Meanwhile…</span><b>Zzz</b><span class="stf">Rest week</span></div>`;
+ const end=plusD(p.m,6),L=inWk(p.m);
+ if(p.st==='hit'){const U=S.unl||{},ns=Object.keys(U).filter(n=>UNL.has(n)&&U[n].d<=end&&hero(n)).sort(),nw=ns.filter(n=>U[n].d>=p.m).sort((a,b)=>hero(b)[2]-hero(a)[2])[0],h=nw?hero(nw):ns.length?hero(ns[isH(p.m)%ns.length]):null,t=L.map(isTop).filter(Boolean).sort((a,b)=>b.v-a.v)[0];
+  return `<div class="stp" style="--ic:${ISC[p.k%ISC.length]}"><span class="stc">Week ${p.k}</span><div class="sta">${h?COMIC.cover(h,{photo:picUrl(h)}):t?fig(t.ex):''}</div><span class="stf">${p.d} of ${p.n} days</span></div>`}
+ return `<div class="stp now"><span class="stc">This week</span><b>${p.d}/${p.n}</b><span class="stf">${p.n-p.d} more day${p.n-p.d===1?'':'s'}</span></div>`}
+function stkCard(){if(!ftOn('stk'))return '';stkSync();const R=stkRun(),N=R.now,L=[...R.run];if(N.st==='now'||N.st==='rest'&&!L.some(p=>p.m===N.m))L.push(N);
+ return `<div class="card" id="stk"><h3>Streak comic</h3>${!N.n&&!L.length?'<p style="margin:10px 0">Plan your week, and every week you hit your planned days adds a panel to your comic.</p><button class="pri" data-act="goRt">Plan my week</button>'
+ :`<p class="mute2" style="margin:10px 0">${R.hits?`<b>${R.hits} week${R.hits===1?'':'s'} in a row!</b>`:'A new strip starts here.'} ${N.st==='hit'?'This week’s panel is in.':N.st==='rest'?'You’re resting this week. Your streak is safe.':N.n?`${N.d?`${N.n-N.d} more day${N.n-N.d===1?'':'s'}`:`Train ${N.n} day${N.n===1?'':'s'}`} this week for the next panel.`:'No days planned this week.'}</p><div class="stg">${L.slice(-3).map(p=>stkP(p)).join('')}</div><div class="row" style="margin-top:14px"><button class="pri" data-act="stkO">${R.run.length>3?'Read the whole strip':'Open the strip'}</button></div>`}</div>`}
+function stkDlg(){stkSync();const R=stkRun(),N=R.now,rs=S.stkR||{},nx=plusD(N.m,7),L=[...R.run];if(N.st==='now'||N.st==='rest'&&!L.some(p=>p.m===N.m))L.push(N);
+ const b=(m,t)=>`<button class="chip ${rs[m]?'on':''}" data-act="stkR" data-d="${m}" aria-pressed="${!!rs[m]}">${t}: ${rs[m]?'Rest':'Training'}</button>`;
+ openD(`<div id="stkD"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h2>Streak comic</h2><button class="ghost" data-act="close">Close</button></div><p style="margin:0">${R.hits} week${R.hits===1?'':'s'} in a row. Your best is ${R.best}.</p>
+ <div class="stg">${L.map(p=>stkP(p)).join('')}</div>
+ <div class="setg"><h3>Rest weeks</h3><p class="small mute2">Planning a week off? Tap it here. A rest week adds no panel number, and it won’t break your streak.</p><div class="row">${N.st==='hit'?'':b(N.m,'This week')}${b(nx,'Next week')}</div></div>
+ <p class="small mute2" style="margin:0">Any days count, as long as you train as many as you planned. Changing your plan only changes this week and later.</p></div>`)}
+
+/* ---------- gold gallery ---------- */
+/* 1 only when the set was beaten in two workouts, like beatBy */
+function beatPc(o){const c=CAL[o.ex],W0=+o.w||0,R0=+o.r||1,v=[];for(const w of W){let b=0;for(const it of w.items){const d=CAL[it.ex];if(it.ex!==o.ex&&!(c&&d&&c[0]===d[0]&&d[2]>=c[2]))continue;
+  for(const s of doneS(it)){const a=+s.w||0,r=+s.r||0;b=Math.max(b,o.d?((+s.d||0)-o.d)/GIN:0,!o.d&&r>=R0?(a-W0)/GUP:0,!o.d&&a>=W0?(r-R0)/GRP:0)}}v.push(Math.min(1,b))}
+ return v.sort((a,b)=>b-a).slice(0,GWK).reduce((a,b)=>a+b,0)/GWK}
+function galData(){const memo={},bp=o=>memo[JSON.stringify(o)]??=beatPc(o),un=HEROES.filter(h=>UNL.has(h[0]));
+ return {un,gold:un.filter(h=>GLD.has(h[0])).reverse(),soon:un.filter(h=>!GLD.has(h[0])).map(h=>{const k=catOf(h),lv=o=>Math.min(1,(o[k]||0)/h[2]),e=(lv(G1)+lv(GR))/2,l=((S.unl||{})[h[0]]||{}).l||[],q=l.map(bp),b=q.length?q.reduce((x,y)=>x+y,0)/q.length:0;
+  return {h,p:Math.min(.99,Math.max(e,b)),t:b>=e&&l.length?beatTxt(l[q.findIndex(x=>x<1)]||l[0]):`Mark your sets Easy: ${G1[k]>=h[2]?1:0} of ${GWK} workouts done`}}).sort((a,b)=>b.p-a.p||a.h[2]-b.h[2])}}
+let GAN=10;
+function galDlg(){const D=galData();openD(`<div id="galD"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h2>Gold gallery</h2><button class="ghost" data-act="close">Close</button></div>
+ ${!D.un.length?'<p style="margin:0">Unlock a character first. Then you can work on turning them gold.</p>':`<p style="margin:0"><b>${D.gold.length} of ${D.un.length}</b> unlocked characters are gold.</p>
+ ${D.gold.length?`<div class="galg">${D.gold.map(h=>`<button data-act="chr" data-h="${esc(h[0])}"><span class="badge">${COMIC.cover(h,{mode:'mini',photo:goldPic(h)})}</span><b>${esc(h[0])}</b></button>`).join('')}</div>`:'<div class="gale">Your first gold character goes here.</div>'}
+ ${D.soon.length?`<h3 style="margin-top:6px">Not gold yet</h3><p class="small mute2" style="margin:0">Closest first. Tap one to see everything that counts.</p><div class="qsl">${D.soon.slice(0,GAN).map(x=>`<button class="qs gls1" data-act="chr" data-h="${esc(x.h[0])}">${badge(x.h,60)}<span class="qsb"><b>${esc(x.h[0])} <em>${Math.floor(x.p*100)}%</em></b>${pcBar(x.p,Math.floor(x.p*100)+'% of the way')}<span>${x.t}</span></span></button>`).join('')}</div>${D.soon.length>GAN?`<button data-act="galM">Show all ${D.soon.length}</button>`:''}`:'<p><b>Everyone you’ve unlocked is gold!</b></p>'}`}</div>`)}
+
+/* pop-ups after a workout */
+const exSnap=()=>({q:new Set(qNow().filter(q=>q.d).map(q=>q.h+q.k)),s:ftOn('stk')&&S.stk?stkRun().now.st:''});
+function exNews(o){const out=[];if(ftOn('qst'))for(const q of qNow())if(q.d&&!o.q.has(q.h+q.k)){const h=hero(q.h);out.push({t:'Quest complete!',h,pic:`<div class="prpic">${COMIC.cover(h,{photo:picUrl(h)})}</div>`,l:[[h[0],qTxt(q),'Challenge beaten']]})}
+ if(ftOn('stk')){stkSync();const R=stkRun();if(R.now.st==='hit'&&o.s!=='hit')out.push({t:'New panel!',l:[['Streak comic',`${R.hits} week${R.hits===1?'':'s'} in a row`,`You hit all ${R.now.n} planned day${R.now.n===1?'':'s'}`]]})}return out}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const k=b.dataset.k,d=b.dataset.d;
+ switch(b.dataset.act){
+ case 'ftT':{const y=$('dlg').scrollTop;S.ft={...(S.ft||{})};if(ftOn(k))S.ft[k]=0;else delete S.ft[k];saveS();render();settings();$('dlg').scrollTop=y;document.querySelector(`[data-act=ftT][data-k=${k}]`)?.focus({preventScroll:true});break}
+ case 'qSw':qSwap(+b.dataset.i);break;
+ case 'stkO':stkDlg();$('dlg').scrollTop=0;break;
+ case 'stkR':{const y=$('dlg').scrollTop;S.stkR={...(S.stkR||{})};if(S.stkR[d])delete S.stkR[d];else S.stkR[d]=1;saveS();render();stkDlg();$('dlg').scrollTop=y;document.querySelector(`[data-act=stkR][data-d="${d}"]`)?.focus({preventScroll:true});break}
+ case 'galO':GAN=10;galDlg();$('dlg').scrollTop=0;break;
+ case 'galM':{const y=$('dlg').scrollTop;GAN=999;galDlg();$('dlg').scrollTop=y;break}}});
+
 /* ---------- hot bar ---------- */
 function renderHot(){
  const b=barOf();
@@ -3062,6 +3188,7 @@ function settings(){const t=S.theme||'light',ch=(m,l)=>`<button class="chip ${t=
  openD(`<div class="row" style="justify-content:space-between"><h2>Settings</h2><button class="ghost" data-act="close">Close</button></div>
  <div class="setg"><h3>Look</h3><p class="small mute">Light keeps the app bright even when your phone is in dark mode.</p><div class="row">${ch('light','☀️ Light')}${ch('dark','🌙 Dark')}${ch('auto','📱 Match my phone')}</div></div>
  <div class="setg"><h3>Background</h3><p class="small mute">Random: each time you open Anabola, one of the characters you've unlocked becomes the background.</p><div class="row"><button class="chip ${S.bgRand?'on':''}" data-act="bgrand" aria-pressed="${!!S.bgRand}">🔀 Random background: ${S.bgRand?'On':'Off'}</button>${S.bgRand?'<button class="chip" data-act="shuffle">Shuffle now</button>':''}</div></div>
+ ${ftSet()}
  <div class="setg" id="bkSet"><h3>Your data</h3><p class="small mute">This copy of Anabola keeps everything on this phone. It backs itself up inside the app every 10 minutes. To keep a copy somewhere safe off the phone (Files, iCloud or Drive), save a backup file now and then.</p><p class="small" id="bkSt">${bkStatus()}</p><div class="row" style="gap:8px;flex-wrap:wrap"><button data-act="backup">Save backup file</button><button data-act="bkList">Auto backups</button><button data-act="restore">Restore from file</button></div></div>`)}
 function openD(html){$('dlgIn').innerHTML=html;FIG.mount($('dlgIn'));const d=$('dlg');if(!d.open)d.showModal()}
 /* exercise history: every day you did it, on a calendar and in a list */
@@ -3268,8 +3395,8 @@ document.addEventListener('click',e=>{
  case 'bgrand':S.bgRand=!S.bgRand;if(S.bgRand)RB=null;saveS();paintArt.k='';render();if($('dlg').open)settings();break;
  case 'shuffle':shuffleBg();paintArt.k='';render();break;
  case 'done':{const s=A.items[I].sets[J];s.done=!s.done;b.classList.toggle('on',s.done);$('r'+I+'_'+J).classList.toggle('ok',s.done);if(s.done){A.rest=Date.now();prShow((n=>n&&news2(n))(setNews(I,J)))}else delete A.rest;if(s.done)A.items[I].lj=J;else if(A.items[I].lj===J)delete A.items[I].lj;effDraw(I);restSync();if(s.done&&A.items[I].sets[J+1]&&!A.items[I].sets[J+1].done){closeKp();selSet(I,J+1);markT();renderHot()}saveA();break}
- case 'finish':{tStop();const fn=finNews(),sk0=skAll(),had=new Set(badges().filter(b=>b.d).map(b=>b.id));const items=A.items.map(it=>({ex:it.ex,...(it.tr?{tr:it.tr}:{}),sets:timed(it.ex)?it.sets.filter(s=>+s.t).map(s=>({t:+s.t,w:0,r:0,done:true,...fe(s)})):jumpy(it.ex)?it.sets.filter(s=>+s.d).map(s=>({d:+s.d,w:0,r:+s.r||1,done:true,...fe(s)})):it.sets.filter(s=>s.w!==''||s.r).map(s=>Object.assign({w:+s.w||0,r:+s.r||0,done:true,...fe(s)},s.pl?{pl:s.pl,b:s.b,bw:s.bw}:{}))})).filter(it=>it.sets.length);
-  if(items.length){const w={id:A.id,name:A.name,date:today(),start:A.start,end:Date.now(),items};W.push(w);saveW(w)}A=null;target=null;closeKp();saveA();go('progress');prShow(fn);prShow(badgeNews(had));prShow(skNews(sk0));break}
+ case 'finish':{tStop();const fn=finNews(),sk0=skAll(),x0=exSnap(),had=new Set(badges().filter(b=>b.d).map(b=>b.id));const items=A.items.map(it=>({ex:it.ex,...(it.tr?{tr:it.tr}:{}),sets:timed(it.ex)?it.sets.filter(s=>+s.t).map(s=>({t:+s.t,w:0,r:0,done:true,...fe(s)})):jumpy(it.ex)?it.sets.filter(s=>+s.d).map(s=>({d:+s.d,w:0,r:+s.r||1,done:true,...fe(s)})):it.sets.filter(s=>s.w!==''||s.r).map(s=>Object.assign({w:+s.w||0,r:+s.r||0,done:true,...fe(s)},s.pl?{pl:s.pl,b:s.b,bw:s.bw}:{}))})).filter(it=>it.sets.length);
+  if(items.length){const w={id:A.id,name:A.name,date:today(),start:A.start,end:Date.now(),items};W.push(w);saveW(w)}A=null;target=null;closeKp();saveA();go('progress');prShow(fn);prShow(badgeNews(had));prShow(skNews(sk0));exNews(x0).forEach(prShow);break}
  case 'cancel':openD(`<h3>Discard this workout?</h3><p>Sets you logged in it won't be saved.</p><div class="row"><button class="red" data-act="cancelY">Discard</button><button data-act="close">Keep going</button></div>`);break;
  case 'cancelY':tStop();A=null;target=null;closeKp();saveA();$('dlg').close();render();break;
  case 'qAdd':addToA(ex);render();break;
