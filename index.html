@@ -468,6 +468,13 @@ textarea{width:100%;font:inherit;font-size:16px;color:inherit;background:var(--c
 .ist{position:absolute;left:0;right:0;top:118cqw;bottom:0;display:grid;align-content:center;padding:0 3cqw;font-size:6.6cqw;font-weight:700;line-height:1.05;text-align:center;overflow:hidden}.ist b{font:400 13.5cqw/1.05 Bangers,Impact,sans-serif;letter-spacing:.02em}
 #isR{display:grid;gap:12px}.isp{width:min(300px,78%);margin:auto;touch-action:pan-y}.isf{width:min(150px,100%);margin:0 auto 6px}@media(prefers-reduced-motion:no-preference){.isp.fr{animation:isr .28s ease-out}.isp.fl{animation:isl .28s ease-out}}@keyframes isr{from{transform:translateX(60px) rotate(5deg);opacity:.2}}@keyframes isl{from{transform:translateX(-60px) rotate(-5deg);opacity:.2}}
 #comics{scroll-margin-top:calc(76px + env(safe-area-inset-top,0px))}
+
+/* gold versions */
+.gdt{display:inline-block;font-style:normal;font-weight:700;font-size:12px;line-height:1;padding:4px 7px;border:2px solid #111;border-radius:6px;background:linear-gradient(#fff0a8,#e8a818);color:#111}
+.gdc{display:grid;gap:8px;justify-items:center;text-align:center}.gdc p,.gdc small{margin:0}
+.gdr{display:flex;gap:12px;justify-content:center}.gdo{display:grid;justify-items:center;gap:4px;padding:8px 12px;min-width:104px}.gdo.on{outline:4px solid #e8a818;outline-offset:1px}.gdo:disabled{opacity:1;cursor:default}.gdo:disabled .badge{filter:brightness(.45)}
+.gdb{width:100%;height:14px;border:3px solid #111;border-radius:8px;background:#fff;overflow:hidden}.gdb i{display:block;height:100%;background:#e8a818}
+#hud .meter{height:auto;overflow:visible}
 </style>
 </head>
 <body>
@@ -1961,7 +1968,7 @@ const BUILTIN={"Alex the Lion": ["pics/alex-the-lion-465ef68a.webp"], "Dash Parr
 /* pictures imported earlier as flat JPEGs; the built-in cut-outs above replace them */
 /* id -> cleaned file ("" = the character's built-in picture) */
 const CLEANED={"05f9da0de796498aa9bba16ac7e4b64f": "", "0d7d73a39255eac417047bbcc8c2dec3": "", "138f0db6bf792546a24cf98e4babf1c5": "", "170a6e8a7a92748b4308dfd0ed475db1": "", "1d4453e91558ab31e637566715cfd277": "", "289101638325c3d99c6750d5b44d8d9c": "", "2fbb46bad62d60dd542e240d4333c9a1": "", "351603d27f7dc2a7e56dc8a6b0f54a41": "", "3cb759679156ea9eb456ff8de7966d7f": "", "3ef0cc23e789c3f4d9e514e494f592ab": "", "4a5c6ce6693fc70f1dba33b90cd037c7": "", "4a61355b45e0dbd99471ae56b5fcac42": "", "59759a1ebf4e78782be2875d4a21aee9": "", "7482f557413c2743fe8b7d2f0095130d": "", "75b1ff673d0293b2b5e86ba37591f61d": "", "822df24866728046804ca2f66801548d": "", "8bc2440da1a2d6b5871ee93384d2753e": "", "934735a741a89b6547555faf36e7e223": "", "bc017f9870e36ca33f43b453babe96f7": "", "bf803bc897616b58fbd98c67862424f2": "", "c09fa881c0e2c9971dae469a9cea2c5f": "", "c38df8b30be693c4c8cd1c9acf91fba3": "", "ca4771ae4b7dbf111498401362cca200": "", "da559f3479e74a2255f3cec7f75343e9": "", "e979d045c2059d80edb8779f29d5187f": "", "eeae3185d0c5d35faaec20d62a01d7be": "", "f89ba1e8c0fbcffd1b517e67ec0cd48e": "", "7c0fb3579dcf3b7b146c759b979ee10e": "pics/spider-man-2-f19d255a.webp", "df6036b8ea831fa00e3d2b838cfc78c0": "pics/izuku-midoriya-2-ba316057.webp", "5fd93e948c22524040fca83d3f079906": "pics/stoick-the-vast-2-47bed18b.webp"};
-const picUrl=h=>{const p=S.pics&&S.pics[h[0]];if(p&&p.id&&CLEANED[p.id])return CLEANED[p.id];if(p&&p.id&&!(p.id in CLEANED&&BUILTIN[h[0]]))return '/_blob/'+encodeURIComponent(p.id);if(p&&typeof p.d==='string'&&p.d.startsWith('data:image/'))return p.d;const b=BUILTIN[h[0]];return b?b[((S.picAlt||{})[h[0]]||0)%b.length]:''};
+const picUrl=(h,cl)=>{if(!cl&&isGold(h[0]))return goldPic(h);const p=S.pics&&S.pics[h[0]];if(p&&p.id&&CLEANED[p.id])return CLEANED[p.id];if(p&&p.id&&!(p.id in CLEANED&&BUILTIN[h[0]]))return '/_blob/'+encodeURIComponent(p.id);if(p&&typeof p.d==='string'&&p.d.startsWith('data:image/'))return p.d;const b=BUILTIN[h[0]];return b?b[((S.picAlt||{})[h[0]]||0)%b.length]:''};
 const MYST=s=>`<span class="badge myst" style="width:${s}px;height:${s}px" role="img" aria-label="Mystery character"><svg viewBox="0 0 64 64" width="${s}" height="${s}"><defs><pattern id="mq" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.3" style="fill:#fff" opacity=".18"/></pattern></defs><rect width="64" height="64" fill="#2b2140"/><rect width="64" height="64" fill="url(#mq)"/><text x="32" y="46" text-anchor="middle" font-family="Bangers,Impact,sans-serif" font-size="40" fill="#ffd23f" stroke="#111" stroke-width="2" style="fill:#ffd23f;stroke:#111;stroke-width:2px;font:40px Bangers,Impact,sans-serif" paint-order="stroke">?</text><rect x="1.5" y="1.5" width="61" height="61" fill="none" stroke="#111" stroke-width="3"/></svg></span>`;
 const badge=(h,s=64)=>!h?'':!UNL.has(h[0])?MYST(s):`<span class="badge" style="width:${s}px;height:${s}px">${COMIC.cover(h,{mode:'mini',photo:picUrl(h)})}</span>`;
 
@@ -2116,7 +2123,7 @@ function render(){
  $('gear').hidden=view!=='progress';
  if(A&&(!target||!A.items[target[0]]||!A.items[target[0]].sets[target[1]])){target=null;out:for(let i=0;i<A.items.length;i++){if(timed(A.items[i].ex)||jumpy(A.items[i].ex))continue;for(let j=0;j<A.items[i].sets.length;j++)if(!A.items[i].sets[j].done){target=[i,j];break out}}if(target)selSet(target[0],target[1],false)}
  document.querySelectorAll('#nav a').forEach(a=>{a.classList.toggle('on',a.dataset.v===view);a.setAttribute('aria-current',a.dataset.v===view?'page':'false')});
- UNL=new Set(star().un.map(h=>h[0]));checkUnlock();UNL=new Set(star().un.map(h=>h[0]));unlSync();paintArt();hud();
+ UNL=new Set(star().un.map(h=>h[0]));goldSync();checkUnlock();UNL=new Set(star().un.map(h=>h[0]));unlSync();goldSync();goldNews();paintArt();hud();
  document.body.classList.toggle('hot',view==='today'&&!S.hotOff);document.body.classList.toggle('hotoff',view==='today'&&!!S.hotOff);
  const m=$('main');
  if(!EX.length){m.innerHTML='<p class="mute">Loading exercises…</p>';return}
@@ -2293,10 +2300,10 @@ const chartRO=new ResizeObserver(()=>drawChart());
 const TAG={w:'Lifting',k:'Calisthenics',p:'Plyo'};
 function colHTML(){const f=S.colF||'all',all=HEROES.filter(h=>UNL.has(h[0])),list=(f==='all'?all:all.filter(h=>catOf(h)===f)).reverse(),cur=star().h;
  return `<section id="col" class="card colc" style="margin-bottom:16px"><h2 style="margin-bottom:6px">Your collection</h2>
- <p class="small mute2" style="margin:0 0 10px">${all.length} of ${HEROES.length} characters unlocked. Each one belongs to a single category and can only be unlocked there. Tap one to open their page.</p>
+ <p class="small mute2" style="margin:0 0 10px">${all.length} of ${HEROES.length} characters unlocked, ${GLD.size} in gold. Each one belongs to a single category and can only be unlocked there. Tap one to open their page.</p>
  <div class="catrow" role="group" aria-label="Show characters from">${[['all','All',all.length,HEROES.length],...STY.map(x=>[x.k,x.n,all.filter(h=>catOf(h)===x.k).length,poolOf(x.k).length])].map(([k,n,c,t])=>`<button class="chip ${k===f?'on':''}" data-act="colF" data-k="${k}" aria-pressed="${k===f}">${n} <span class="mute small">${c}/${t}</span></button>`).join('')}</div>
  ${list.length?`<div class="cgrid">${list.map(h=>`<button class="cchar ${h===cur?'cur':''}" data-act="chr" data-h="${esc(h[0])}" aria-label="${esc(h[0])}, ${TAG[catOf(h)]}. Open their page">${badge(h,72)}<b>${esc(h[0])}</b><span class="small mute2">${esc(h[1])}</span>
-  <span class="ctags"><i class="ct ct${catOf(h)} on">${TAG[catOf(h)]}</i></span>${h===cur?'<span class="bgnow">Background</span>':''}</button>`).join('')}</div>`
+  <span class="ctags"><i class="ct ct${catOf(h)} on">${TAG[catOf(h)]}</i>${goldTag(h[0])}</span>${h===cur?'<span class="bgnow">Background</span>':''}</button>`).join('')}</div>`
  :`<p class="small mute2" style="margin:0">${f==='all'?'Nobody yet. Log a workout to unlock your first character.':'No '+esc(STY.find(x=>x.k===f).n.toLowerCase())+' unlocks yet.'}</p>`}</section>`}
 function vHeroes(){
  const sk=STY.find(x=>x.k===S.rkSty)||STY[0],R=sk.get(),pool=poolOf(sk.k);
@@ -2306,7 +2313,7 @@ function vHeroes(){
  const lockedRung=h=>`<div class="rung lock ${h===next?'next':''}">${MYST(64)}<div><b>???</b><div class="small mute">${h===next?'Your next unlock · ':''}Mystery character. Beat ${h[2]}× to reveal.</div></div><div style="text-align:right"><b>${h[2]}×</b><div class="small mute">${S.bw?r5(h[2]*S.bw).toLocaleString()+' lb':''}</div></div></div>`;
  const lockPanel=h=>`<div class="lpanel ${h===next?'next':''}" role="img" aria-label="${h===next?'Your next unlock: a ':'A '}mystery character. Beat ${h[2]}× to reveal${sk.det(h[2])?', about '+sk.det(h[2]):''}.">${h===next?'<i>NEXT!</i>':''}<svg viewBox="0 0 60 64" aria-hidden="true"><path d="M30 6c7 0 12 5 12 12s-5 12-12 12-12-5-12-12S23 6 30 6zM8 64c0-15 10-26 22-26s22 11 22 26z" class="sil"/><text x="30" y="27" text-anchor="middle" class="q">?</text></svg><b>${h[2]}×</b>${sk.det(h[2])?`<span>${sk.det(h[2])}</span>`:''}</div>`;
  const here=h=>R&&h[2]<=R.r;
- const rung=h=>!UNL.has(h[0])?lockedRung(h):`<div class="rung ${here(h)?'beat':'else'}"><button class="pic" data-act="chr" data-h="${esc(h[0])}" aria-label="Open the page of ${esc(h[0])}">${badge(h)}<span>Open</span></button><div><b>${esc(h[0])}</b><div class="small mute">${esc(h[1])} · ${'unlocked'}</div>${h===cur?'<span class="bgnow">On your background</span>':`<button class="bgb" data-act="bgset" data-h="${esc(h[0])}">Use as background</button>`}<div class="row" style="gap:6px">${BUILTIN[h[0]]&&BUILTIN[h[0]].length>1&&!(S.pics&&S.pics[h[0]])?`<button class="bgb" data-act="altPic" data-h="${esc(h[0])}">Switch picture</button>`:''}</div></div><div style="text-align:right"><b>${h[2]}×</b><div class="small mute">${sk.det(h[2])}</div></div></div>`;
+ const rung=h=>!UNL.has(h[0])?lockedRung(h):`<div class="rung ${here(h)?'beat':'else'}"><button class="pic" data-act="chr" data-h="${esc(h[0])}" aria-label="Open the page of ${esc(h[0])}">${badge(h)}<span>Open</span></button><div><b>${esc(h[0])}</b><div class="small mute">${esc(h[1])} · ${'unlocked'}</div>${goldTag(h[0])}${h===cur?'<span class="bgnow">On your background</span>':`<button class="bgb" data-act="bgset" data-h="${esc(h[0])}">Use as background</button>`}<div class="row" style="gap:6px">${BUILTIN[h[0]]&&BUILTIN[h[0]].length>1&&!(S.pics&&S.pics[h[0]])?`<button class="bgb" data-act="altPic" data-h="${esc(h[0])}">Switch picture</button>`:''}</div></div><div style="text-align:right"><b>${h[2]}×</b><div class="small mute">${sk.det(h[2])}</div></div></div>`;
  const ICO={w:'<path d="M4 16v16M10 10v28M10 24h28M38 10v28M44 16v16"/>',k:'<path d="M6 5h36M15 5l5 13M33 5l-5 13M24 20v13M24 33l-6 11M24 33l6 11"/><circle cx="24" cy="13" r="4"/>',p:'<circle cx="27" cy="7" r="4"/><path d="M26 13l-4 12M25 15l11-6M25 15l-11-3M22 25l10 4-3 8M22 25l-9 8M8 44h32"/>'};
  const un=HEROES.filter(h=>UNL.has(h[0]));
  const tabs=`<div class="rktabs" role="group" aria-label="Choose a category">${STY.map(x=>{const r=x.get();return `<button class="chip rk${x.k} ${x===sk?'on':''}" data-act="rkSty" data-k="${x.k}" aria-pressed="${x===sk}"><svg viewBox="0 0 48 48" aria-hidden="true">${ICO[x.k]}</svg><b>${x.n}</b> <em>${r?r.r.toFixed(2)+'×':'—'}</em> <span>${un.filter(h=>catOf(h)===x.k).length}/${poolOf(x.k).length} unlocked</span></button>`}).join('')}</div>`;
@@ -2464,7 +2471,8 @@ function chrDlg(n){const h=hero(n);if(!h||!UNL.has(n))return;CH=n;const u=(S.unl
  openD(`<div id="chr" class="chr"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><i class="ct ct${k} on">${TAG[k]} · ${h[2]}×</i><button class="ghost" data-act="close">Close</button></div>
  <div class="unl">${COMIC.cover(h,{photo:picUrl(h)})}</div><h2 class="unlh">${esc(n)}</h2><p class="chs">${esc(h[1])}<br>“${esc(CATCH[n]||h[5])}”</p>
  ${u?`<div class="chl"><div><small>Unlocked</small><b>${esc(dLong(u.d))}</b></div><div><small>${u.l.length>1?'The sets that did it':'The lift that did it'}</small>${u.l.map(s=>`<b>${esc(exName(s.ex))}: ${esc(setTxt(s.ex,s))}</b>`).join('')}<span class="small">${u.r.toFixed(2)}× power, and ${esc(n)} takes ${h[2]}×</span></div></div>`:''}
- <div class="row" style="justify-content:center">${cur?'<span class="bgnow">On your background</span>':`<button class="pri" data-act="bgset" data-h="${esc(n)}">Use as background</button>`}${alt?`<button data-act="altPic" data-h="${esc(n)}">Switch picture</button>`:''}<button data-act="pic" data-h="${esc(n)}">Change picture</button><button data-act="shUnl" data-h="${esc(n)}">Share</button></div></div>`)}
+ ${goldCard(h)}
+ <div class="row" style="justify-content:center">${cur?'<span class="bgnow">On your background</span>':`<button class="pri" data-act="bgset" data-h="${esc(n)}">Use as background</button>`}${alt?`<button data-act="altPic" data-h="${esc(n)}">Switch picture</button>`:''}${isGold(n)?'':`<button data-act="pic" data-h="${esc(n)}">Change picture</button>`}<button data-act="shUnl" data-h="${esc(n)}">Share</button></div></div>`)}
 
 /* ---------- monthly recap ---------- */
 const ym=d=>d.slice(0,7),ymN=(m,n)=>{const [y,k]=m.split('-').map(Number);return ymd(new Date(y,k-1+n,1)).slice(0,7)},ymT=m=>parseD(m+'-01').toLocaleDateString([],{month:'long'});
@@ -2644,7 +2652,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  case 'wuT':{const x=A.items[I].wu[J];x.done=!x.done;if(x.done)A.rest=Date.now();saveA();render();document.querySelector(`[data-act=wuT][data-i="${I}"][data-j="${J}"]`)?.focus({preventScroll:true});break}
  case 'wuX':delete A.items[I].wu;saveA();render();break;
  case 'bAll':BALL=!BALL;render();$('badges')?.scrollIntoView({block:'start'});break;
- case 'shNews':{const n=NEWS;PRQ.length=0;prHide();if(n)shareDlg({t:n.t,l:n.l,h:star().h});break}
+ case 'shNews':{const n=NEWS;PRQ.length=0;prHide();if(n)shareDlg({t:n.t,l:n.l,h:n.h||star().h});break}
  case 'shUnl':shareDlg(unlCard(b.dataset.h));break;
  case 'shRec':{const r=records().filter(r=>r.ex===ex&&ym(r.d)===RC).pop();if(r)shareDlg({t:'New record!',h:star().h,l:[[exName(ex),recTxt(r),recOld(r)]]});break}
  case 'shSend':navigator.share({files:[SHF],title:'Anabola'}).catch(e=>{if(e&&e.name!=='AbortError'&&$('shM'))$('shM').textContent='Sharing didn’t open. Use Save picture instead.'});break;
@@ -2933,6 +2941,26 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  case 'isGo':isTurn(+b.dataset.d);break;
  case 'isShare':{const w=issues()[ISN-1],o=isInfo(w),q=o.top;shareDlg({t:'Issue #'+ISN,h:o.h||star().h,l:[...(q?[['Headline',setTxt(q.ex,q.s),exName(q.ex)]]:[]),['Workout',w.name||'Workout',`${w.items.length} exercise${w.items.length===1?'':'s'}, ${o.sets} set${o.sets===1?'':'s'}`],...(wVol(w)?[['Pounds lifted',Math.round(wVol(w)).toLocaleString(),mdy(w.date)]]:[])]});break}}});
 
+
+/* ---------- gold versions: beating a character unlocks them, doing it again when it feels easy turns them gold ---------- */
+let GLD=new Set(),GR={};
+/* the same three power levels, counting only the sets marked Easy */
+function goldSync(){const keep=W;GR={};try{W=keep.map(w=>({...w,items:w.items.map(i=>({...i,sets:i.sets.filter(s=>s.f==='e')})).filter(i=>i.sets.length)})).filter(w=>w.items.length);
+ for(const x of STY){const v=x.get();GR[x.k]=v?v.r:0}}finally{W=keep}
+ GLD=new Set(HEROES.filter(h=>UNL.has(h[0])&&h[2]<=GR[catOf(h)]).map(h=>h[0]))}
+const isGold=n=>GLD.has(n)&&!(S.look&&S.look[n]==='c');
+const goldPic=h=>{const c=S.pics&&S.pics[h[0]],b=BUILTIN[h[0]],u=c&&c.id&&CLEANED[c.id]||(b?b[((S.picAlt||{})[h[0]]||0)%b.length]:'');return u.replace('pics/','pics/gold1/')};
+const goldTag=n=>GLD.has(n)?'<i class="gdt">★ Gold</i>':'';
+/* said once for each character */
+function goldNews(){if(A||!EX.length)return;const old=S.gk||[],nw=[...GLD].filter(n=>!old.includes(n));if(!nw.length)return;S.gk=[...old,...nw];saveS();
+ const L=nw.map(hero).sort((a,b)=>b[2]-a[2]),h=L[0];
+ prShow({t:'Gold version!',h,pic:`<div class="prpic">${COMIC.cover(h,{photo:goldPic(h)})}</div>`,l:[...L.slice(0,3).map(x=>[x[1],x[0],'Mastered: it felt easy']),...(L.length>3?[['And more','+'+(L.length-3),'more characters turned gold']]:[])]})}
+function goldCard(h){const n=h[0],k=catOf(h),got=GLD.has(n),on=isGold(n),pc=Math.min(100,(GR[k]||0)/h[2]*100),mk='and mark it <b>Easy</b>';
+ const how=k==='w'?`Do a set worth a max of <b>${S.bw?r5(h[2]*S.bw).toLocaleString()+' lb':h[2]+'× your bodyweight'}</b> on a main lift ${S.bw?`(like ${r5(h[2]*S.bw/(1+5/30)).toLocaleString()} lb × 5) `:''}${mk}.`
+  :k==='k'?`Get to <b>${calDet(h[2])}</b>, or the same average, and mark those sets <b>Easy</b>.`:`Do a <b>${plyNeed(h[2])}</b> ${mk}.`;
+ const c=(v,t,u,dis)=>`<button class="gdo ${(v==='g')===on?'on':''}" data-act="look" data-h="${esc(n)}" data-v="${v}" aria-pressed="${(v==='g')===on}" ${dis?'disabled':''}><span class="badge" style="width:72px;height:72px">${COMIC.cover(h,{mode:'mini',photo:u})}</span><b>${t}</b></button>`;
+ return `<div class="gdc"><div class="gdr">${c('c','Classic',picUrl(h,1))}${c('g',got?'Gold':'🔒 Gold',goldPic(h),!got)}</div>${got?'<p>Mastered! Pick which one you want to see in the app.</p>':`<p><b>Turn them gold:</b> hit their number again when it feels easy. ${how}</p><div class="gdb" role="img" aria-label="${Math.floor(pc)}% of the way, counting only sets marked Easy"><i style="width:${pc.toFixed(0)}%"></i></div><small>${(GR[k]||0).toFixed(2)}× of ${h[2]}×, counting only sets you marked Easy</small>`}</div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act=look]');if(!b||b.disabled)return;const n=b.dataset.h;S.look=S.look||{};if(b.dataset.v==='c')S.look[n]='c';else delete S.look[n];saveS();paintArt.k='';render();$('chr')?.querySelector(`[data-act=look][data-v=${b.dataset.v}]`)?.focus({preventScroll:true})});
 /* ---------- hot bar ---------- */
 function renderHot(){
  const b=barOf();
