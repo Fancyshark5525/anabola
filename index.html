@@ -498,6 +498,10 @@ textarea{width:100%;font:inherit;font-size:16px;color:inherit;background:var(--c
 #bwC,#bal,#comics{scroll-margin-top:calc(76px + env(safe-area-inset-top,0px))}
 .crt{display:grid;grid-template-columns:1fr 1fr;margin-top:12px;border:2.5px solid #111}.crt button{border:0;border-radius:0;box-shadow:none;background:none;color:var(--ink);padding:0 4px;font-size:15px}.crt button+button{border-left:2.5px solid #111}.crt button.on{background:var(--blue);color:#fff}.crt button:active{transform:none}.crg.c3g{grid-template-columns:repeat(3,minmax(0,1fr))}
 .chh{display:flex;justify-content:space-between;align-items:center;gap:10px}.chm{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:12px;align-items:center;width:100%;margin-top:12px;padding:10px 12px;text-align:left;background:var(--card);color:var(--ink);font-weight:400;line-height:1.25}.chm span{display:grid;gap:2px}.chm b{font-size:15px}.chm em{font:400 26px/1.05 Bangers,Impact,sans-serif}.chm i{font-style:normal;font-size:14px}.chm svg{width:100%;display:block}
+.ovb{display:block;height:16px;border:2.5px solid #111;background:#fff}.ovb i{display:block;height:100%;background:var(--red)}.chh button{flex:none;padding:0 12px}.chm.ch1{grid-template-columns:1fr}
+main .xtr{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:stretch}main .xc{display:grid;gap:5px;justify-items:start;align-content:start;width:100%;padding:12px;text-align:left;font-weight:400;color:var(--ink);background:var(--card)}.xch{font:400 20px/1.05 Bangers,Impact,sans-serif;letter-spacing:.04em;background:#ffd23f;color:#111;border:3px solid #111;padding:4px 9px;box-shadow:3px 3px 0 #111;transform:rotate(-2deg)}.xc>b{font:400 26px/1.1 Bangers,Impact,sans-serif;letter-spacing:.03em;margin-top:4px}.xc small{font-size:14px;line-height:1.3}.xcf,.xcd{display:flex;gap:6px;margin-top:4px;flex-wrap:wrap}.xcf i{display:block;border:2.5px solid #111}.xcf i.got{border-color:#ffd23f;outline:2.5px solid #111}.xcd i{width:20px;height:26px;border:2.5px solid #111;background:#fff}.xcd i.on{background:var(--red)}
+#qstD,#bgD{display:grid;gap:12px}
+#bgl,#est{scroll-margin-top:calc(76px + env(safe-area-inset-top,0px))}
 </style>
 </head>
 <body>
@@ -2301,9 +2305,9 @@ const bwCard=()=>bwRow()+bwMore();
 const bwRow=()=>`<label class="row" style="flex-wrap:nowrap"><span style="font-weight:700;white-space:nowrap">Your bodyweight</span><input id="bwIn" type="number" inputmode="decimal" min="50" max="600" value="${S.bw||''}" style="max-width:110px"> lb</label>`;
 function vProgress(){
  const sc=score(),m=e1(calc.w,calc.r);
- return pgView(`<div class="card" style="margin-bottom:16px"><h3>One-rep max estimator</h3>
+ return pgView(`${shr('est',`<div class="card" id="est" style="margin-bottom:16px"><h3>One-rep max estimator</h3>
   <div class="row" style="flex-wrap:nowrap;margin:10px 0"><label style="flex:1">Weight<input id="cw" type="number" inputmode="decimal" value="${calc.w}"></label><label style="flex:1">Reps<input id="cr" type="number" inputmode="numeric" value="${calc.r}"></label></div>
-  <div id="calcOut">${calcOut(m)}</div></div>
+  <div id="calcOut">${calcOut(m)}</div></div>`)}
  <div class="kpi" style="margin-bottom:16px"><div><span class="small mute">Score</span><b>${sc.pts}/100</b></div><div><span class="small mute">Workouts (28 days)</span><b>${sc.d28}</b></div><div><span class="small mute">Strength change</span><b style="color:${sc.g>=0?'var(--grn)':'var(--red)'}">${(sc.g>=0?'+':'')+(sc.g*100).toFixed(1)}%</b></div><div><span class="small mute">Volume trend</span><b>${(sc.vt>=0?'+':'')+(sc.vt*100).toFixed(0)}%</b></div><div><span class="small mute">Total sessions</span><b>${sc.n}</b></div></div>
  <p class="small mute">Score: up to 40 for consistency (12 workouts in 28 days), 40 for strength gain (+15% average est. 1RM), 20 for volume growth.</p>`);
 }
@@ -2587,7 +2591,7 @@ const wuHTML=(it,i)=>it.wu&&it.wu.length?`<div class="wu"><div class="row" style
 function muscleCard(){const t=parseD(today()),m={},s2={};for(const w of W){const ago=Math.round((t-parseD(w.date))/864e5);if(ago<0||ago>6)continue;for(const it of w.items){const e=EX[it.ex];if(!e||e[1]==='s'||e[1]==='c')continue;const n=it.sets.filter(s=>s.done!==false).length;e[2].forEach(x=>m[x]=(m[x]||0)+n);e[3].forEach(x=>s2[x]=(s2[x]||0)+n)}}
  const all=MGROUPS.flatMap(g=>g[2]),hit=all.filter(x=>m[x]).sort((a,b)=>m[b]-m[a]),also=all.filter(x=>!m[x]&&s2[x]),miss=all.filter(x=>!m[x]&&!s2[x]);
  const row=(c,n,L,f)=>L.length?`<div class="mwk"><span class="key"><i style="background:${c}"></i>${n}</span><p>${L.map(f).join(', ')}</p></div>`:'';
- return `<div class="card" id="mweek" style="margin-bottom:16px"><h3>Your muscles this week</h3><p class="small mute2" style="margin:10px 0">The last 7 days, stretching and cardio left out.</p><div class="mwf">${FIG.muscles(hit,also,'mm')}</div>
+ return `<div class="card" id="mweek" style="margin-bottom:16px"><h3>Muscles this week</h3><p class="small mute2" style="margin:10px 0">The last 7 days, stretching and cardio left out.</p><div class="mwf">${FIG.muscles(hit,also,'mm')}</div>
  ${row('var(--red)','Trained',hit,x=>`<b>${cap(x)}</b> ${m[x]} set${m[x]===1?'':'s'}`)}${row('var(--ms)','Helped out',also,cap)}${row('var(--mi)','Missed',miss,cap)}${miss.length||also.length?'':'<p><b>You hit everything!</b></p>'}</div>`}
 
 /* ---------- badges ---------- */
@@ -2598,7 +2602,7 @@ function badges(){const so=[...W].sort(byDay),D={},V={};
  const mon=d=>{const x=parseD(d);x.setDate(x.getDate()-(x.getDay()+6)%7);return Math.round(Date.UTC(x.getFullYear(),x.getMonth(),x.getDate())/6048e5)};
  const run=[];let n=0,pw=null;for(const w of so){const k=mon(w.date);if(k===pw)continue;n=pw!=null&&k===pw+1?n+1:1;pw=k;if(!run[n])run[n]=w.date}V.st=pw!=null&&mon(today())-pw<2?n:0;
  D.rc=records().map(r=>r.d);D.ch=Object.values(S.unl||{}).map(u=>u.d).sort();const ex={};for(const w of so)for(const i of w.items)if(!ex[i.ex])ex[i.ex]=w.date;D.ex=Object.values(ex);
- D.gl=[...(S.gOld||[]),...(S.goals||[]).map(gDone).filter(Boolean)].sort();D.qs=qDays();for(const k of ['rc','ch','ex','gl','qs'])V[k]=D[k].length;
+ D.gl=[...(S.gOld||[]),...(S.goals||[]).map(gDone).filter(Boolean),...(S.bgoals||[]).filter(g=>g.n).map(bgDone).filter(Boolean)].sort();D.qs=qDays();for(const k of ['rc','ch','ex','gl','qs'])V[k]=D[k].length;
  return BDG.filter(b=>b[0]!=='qs'||ftOn('qst')||V.qs).flatMap(([k,t,L,c])=>L.map((x,i)=>({id:k+x,k,t,n:x,c,i,v:V[k],d:k==='lb'?(cum.find(q=>q[0]>=x)||[])[1]:k==='st'?run[x]:D[k][x-1]})))}
 const bName=b=>b.k==='ch'&&b.n===HEROES.length?'Every character':b.n===1?({wk:'First workout',rc:'First record',ch:'First character',gl:'First goal',qs:'First quest'})[b.k]:`${b.n.toLocaleString()} ${({wk:'workouts',lb:'lb lifted',st:'weeks in a row',rc:'records',ch:'characters',ex:'exercises tried',gl:'goals reached',qs:'quests done'})[b.k]}`;
 const poly=(n,r1,r2,o=0)=>Array.from({length:n},(_,i)=>{const a=(i/n)*2*Math.PI-Math.PI/2+o,r=i%2?r2:r1;return (50+r*Math.cos(a)).toFixed(1)+','+(50+r*Math.sin(a)).toFixed(1)}).join(' ');
@@ -2766,6 +2770,7 @@ function storyEv(){const so=[...W].sort(byDay);if(!so.length)return [];const E=[
  const told={};for(const r of records()){const k=r.ex+'|'+r.k;if(told[k]==null)told[k]=r.old.v;if(r.v>=told[k]*1.1){told[k]=r.v;E.push({d:r.d,o:2,c:'Stronger!',t:recTxt(r),x:exName(r.ex)+', a big new record.'})}}
  for(const b of badges())if(b.d&&((b.k==='wk'&&b.n>1)||b.k==='lb'||b.k==='st'))E.push({d:b.d,o:4,s:b,c:'Meanwhile…',t:bName(b),x:'Another badge for the wall.'});
  for(const g of S.goals||[]){const d=gDone(g);if(d)E.push({d,o:1,c:'Goal done!',t:gTxt(g),x:exName(g.ex)+': goal reached.'})}
+ for(const g of bgL()){const d=bgDone(g);if(d)E.push({d,o:1,c:'Goal done!',t:bgF(g.b,g.v),x:bgN(g.b)+': goal reached.'})}
  return E.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:a.o-b.o)}
 function storyDlg(n){const E=storyEv(),P=6,N=Math.max(1,Math.ceil(E.length/P));n=n==null?N:Math.max(1,Math.min(N,n));const L=E.slice((n-1)*P,n*P),wide=L.map(e=>!!(e.h||e.b));
  /* a small panel left alone in its row takes the whole row */
@@ -3044,9 +3049,12 @@ function qSync(){if(!ftOn('qst')||!EX.length||!UNL.size)return;const wk=monOf(to
  while(Q.l.length<3){const q=qPick(wk,Q.l,[],'');if(!q)break;Q.l.push(q);ch=true}if(ch)saveS()}
 const qNow=()=>S.qs&&EX.length?S.qs.l.filter(q=>UNL.has(q.h)).map(q=>({...q,...qAt(q,S.qs.wk)})):[];
 const qDays=()=>[...(S.qd||[]).map(q=>q.d),...qNow().filter(q=>q.d).map(q=>q.d)].sort();
-function qSwap(i){const Q=S.qs,q=Q&&Q.l[i];if(!q||qAt(q,Q.wk).d)return;Q.n=(Q.n||0)+1;const n=qPick(Q.wk,Q.l.filter((_,j)=>j!==i),[q.k],'s'+Q.n);if(n){Q.l[i]=n;saveS()}render();document.querySelector(`[data-act=qSw][data-i="${i}"]`)?.focus({preventScroll:true})}
-function qCard(){if(!ftOn('qst'))return '';qSync();const L=qNow(),left=7-(parseD(today()).getDay()+6)%7,n=qDays().length;
- return `<div class="card" id="qst"><h3>Character quests</h3>${L.length?`<p class="small mute2" style="margin:10px 0">${left===1?'Last day!':left+' days left.'} New ones every Monday.${n?` You’ve finished <b>${n}</b> so far.`:''}</p><div class="qsl">${L.map((q,i)=>`<div class="qs ${q.d?'got':''}">${badge(hero(q.h),60)}<div class="qsb"><small>${esc(q.h)}</small><b>${qTxt(q)}${q.d?'':' this week'}</b>${q.d?'<span>✓ Quest complete!</span>':`${pcBar(Math.min(1,q.v/q.g),`${q.v} of ${q.g}`)}<span>${q.v.toLocaleString()} of ${q.g.toLocaleString()}<button class="ghost" data-act="qSw" data-i="${i}" aria-label="Swap this quest: ${esc(qTxt(q))}">Swap</button></span>`}</div></div>`).join('')}</div>`:'<p style="margin:10px 0 0">Unlock your first character and they’ll start giving you challenges.</p>'}</div>`}
+function qSwap(i){const Q=S.qs,q=Q&&Q.l[i];if(!q||qAt(q,Q.wk).d)return;Q.n=(Q.n||0)+1;const n=qPick(Q.wk,Q.l.filter((_,j)=>j!==i),[q.k],'s'+Q.n);if(n){Q.l[i]=n;saveS()}const y=$('dlg').scrollTop;render();qDlg();$('dlg').scrollTop=y;document.querySelector(`[data-act=qSw][data-i="${i}"]`)?.focus({preventScroll:true})}
+function qCard(){if(!ftOn('qst'))return '';qSync();const L=qNow(),left=qLeft(),n=L.filter(q=>q.d).length;
+ return `<button class="card xc" id="qst" data-act="qO"><span class="xch">Quests</span><b>${L.length?`${n} of ${L.length} done`:'None yet'}</b><small>${!L.length?'Unlock a character first':n===L.length?'New ones on Monday':left===1?'Last day!':left+' days left'}</small>${L.length?`<span class="xcf" aria-hidden="true">${L.map(q=>`<i class="${q.d?'got':''}">${badge(hero(q.h),34)}</i>`).join('')}</span>`:''}</button>`}
+const qLeft=()=>7-(parseD(today()).getDay()+6)%7;
+function qDlg(){qSync();const L=qNow(),left=qLeft(),n=qDays().length;
+ openD(`<div id="qstD"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h2>Character quests</h2><button class="ghost" data-act="close">Close</button></div>${L.length?`<p class="small mute2" style="margin:10px 0">${left===1?'Last day!':left+' days left.'} New ones every Monday.${n?` You’ve finished <b>${n}</b> so far.`:''}</p><div class="qsl">${L.map((q,i)=>`<div class="qs ${q.d?'got':''}">${badge(hero(q.h),60)}<div class="qsb"><small>${esc(q.h)}</small><b>${qTxt(q)}${q.d?'':' this week'}</b>${q.d?'<span>✓ Quest complete!</span>':`${pcBar(Math.min(1,q.v/q.g),`${q.v} of ${q.g}`)}<span>${q.v.toLocaleString()} of ${q.g.toLocaleString()}<button class="ghost" data-act="qSw" data-i="${i}" aria-label="Swap this quest: ${esc(qTxt(q))}">Swap</button></span>`}</div></div>`).join('')}</div>`:'<p style="margin:10px 0 0">Unlock your first character and they’ll start giving you challenges.</p>'}</div>`)}
 
 /* ---------- streak comic: a panel for every week you trained as many days as you planned ---------- */
 const planN=()=>DAYS.filter(d=>routine((S.plans.A||{})[d])).length;
@@ -3065,12 +3073,13 @@ function stkP(p,tag='div'){if(p.st==='rest')return `<div class="stp rest"><span 
  if(p.st==='hit'){const U=S.unl||{},ns=Object.keys(U).filter(n=>UNL.has(n)&&U[n].d<=end&&hero(n)).sort(),nw=ns.filter(n=>U[n].d>=p.m).sort((a,b)=>hero(b)[2]-hero(a)[2])[0],h=nw?hero(nw):ns.length?hero(ns[isH(p.m)%ns.length]):null,t=L.map(isTop).filter(Boolean).sort((a,b)=>b.v-a.v)[0];
   return `<div class="stp" style="--ic:${ISC[p.k%ISC.length]}"><span class="stc">Week ${p.k}</span><div class="sta">${h?COMIC.cover(h,{photo:picUrl(h)}):t?fig(t.ex):''}</div><span class="stf">${p.d} of ${p.n} days</span></div>`}
  return `<div class="stp now"><span class="stc">This week</span><b>${p.d}/${p.n}</b><span class="stf">${p.n-p.d} more day${p.n-p.d===1?'':'s'}</span></div>`}
-function stkCard(){if(!ftOn('stk'))return '';stkSync();const R=stkRun(),N=R.now,L=[...R.run];if(N.st==='now'||N.st==='rest'&&!L.some(p=>p.m===N.m))L.push(N);
- return `<div class="card" id="stk"><h3>Streak comic</h3>${!N.n&&!L.length?'<p style="margin:10px 0">Plan your week, and every week you hit your planned days adds a panel to your comic.</p><button class="pri" data-act="goRt">Plan my week</button>'
- :`<p class="mute2" style="margin:10px 0">${R.hits?`<b>${R.hits} week${R.hits===1?'':'s'} in a row!</b>`:'A new strip starts here.'} ${N.st==='hit'?'This week’s panel is in.':N.st==='rest'?'You’re resting this week. Your streak is safe.':N.n?`${N.d?`${N.n-N.d} more day${N.n-N.d===1?'':'s'}`:`Train ${N.n} day${N.n===1?'':'s'}`} this week for the next panel.`:'No days planned this week.'}</p><div class="stg">${L.slice(-3).map(p=>stkP(p)).join('')}</div><div class="row" style="margin-top:14px"><button class="pri" data-act="stkO">${R.run.length>3?'Read the whole strip':'Open the strip'}</button></div>`}</div>`}
+const stkMsg=R=>{const N=R.now;return `${R.hits?`<b>${R.hits} week${R.hits===1?'':'s'} in a row!</b>`:'A new strip starts here.'} ${N.st==='hit'?'This week’s panel is in.':N.st==='rest'?'You’re resting this week. Your streak is safe.':N.n?`${N.d?`${N.n-N.d} more day${N.n-N.d===1?'':'s'}`:`Train ${N.n} day${N.n===1?'':'s'}`} this week for the next panel.`:'No days planned this week.'}`};
+function stkCard(){if(!ftOn('stk'))return '';stkSync();const R=stkRun(),N=R.now,no=!N.n&&!R.run.length;
+ return `<button class="card xc" id="stk" data-act="stkO"><span class="xch">Streak</span><b>${no?'No plan yet':`${R.hits} week${R.hits===1?'':'s'}`}</b><small>${no?'Plan your week to start':N.st==='hit'?'This week’s panel is in!':N.st==='rest'?'Rest week. Streak safe.':N.n?`${N.n-N.d} more day${N.n-N.d===1?'':'s'} this week`:'No days planned this week'}</small>${N.n&&N.st!=='rest'?`<span class="xcd" aria-hidden="true">${Array.from({length:N.n},(_,i)=>`<i class="${i<N.d?'on':''}"></i>`).join('')}</span>`:''}</button>`}
 function stkDlg(){stkSync();const R=stkRun(),N=R.now,rs=S.stkR||{},nx=plusD(N.m,7),L=[...R.run];if(N.st==='now'||N.st==='rest'&&!L.some(p=>p.m===N.m))L.push(N);
- const b=(m,t)=>`<button class="chip ${rs[m]?'on':''}" data-act="stkR" data-d="${m}" aria-pressed="${!!rs[m]}">${t}: ${rs[m]?'Rest':'Training'}</button>`;
- openD(`<div id="stkD"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h2>Streak comic</h2><button class="ghost" data-act="close">Close</button></div><p style="margin:0">${R.hits} week${R.hits===1?'':'s'} in a row. Your best is ${R.best}.</p>
+ const b=(m,t)=>`<button class="chip ${rs[m]?'on':''}" data-act="stkR" data-d="${m}" aria-pressed="${!!rs[m]}">${t}: ${rs[m]?'Rest':'Training'}</button>`,hd='<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h2>Streak comic</h2><button class="ghost" data-act="close">Close</button></div>';
+ if(!N.n&&!L.length)return openD(`<div id="stkD">${hd}<p style="margin:0">Plan your week, and every week you hit your planned days adds a panel to your comic.</p><button class="pri" data-act="goRt">Plan my week</button></div>`);
+ openD(`<div id="stkD">${hd}<p style="margin:0">${stkMsg(R)} Your best is ${R.best}.</p>
  <div class="stg">${L.map(p=>stkP(p)).join('')}</div>
  <div class="setg"><h3>Rest weeks</h3><p class="small mute2">Planning a week off? Tap it here. A rest week adds no panel number, and it won’t break your streak.</p><div class="row">${N.st==='hit'?'':b(N.m,'This week')}${b(nx,'Next week')}</div></div>
  <p class="small mute2" style="margin:0">Any days count, as long as you train as many as you planned. Changing your plan only changes this week and later.</p></div>`)}
@@ -3097,6 +3106,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  switch(b.dataset.act){
  case 'ftT':{const y=$('dlg').scrollTop;S.ft={...(S.ft||{})};if(ftOn(k))S.ft[k]=0;else delete S.ft[k];saveS();render();settings();$('dlg').scrollTop=y;document.querySelector(`[data-act=ftT][data-k=${k}]`)?.focus({preventScroll:true});break}
  case 'qSw':qSwap(+b.dataset.i);break;
+ case 'qO':qDlg();$('dlg').scrollTop=0;break;
  case 'stkO':stkDlg();$('dlg').scrollTop=0;break;
  case 'stkR':{const y=$('dlg').scrollTop;S.stkR={...(S.stkR||{})};if(S.stkR[d])delete S.stkR[d];else S.stkR[d]=1;saveS();render();stkDlg();$('dlg').scrollTop=y;document.querySelector(`[data-act=stkR][data-d="${d}"]`)?.focus({preventScroll:true});break}
  case 'galO':GAN=10;galDlg();$('dlg').scrollTop=0;break;
@@ -3160,12 +3170,65 @@ function chartsSm(){const {k,p}=series(progEx),a=p[0].v,z=p[p.length-1].v,dv=k==
 function coreCard(){if(S.coreK==='k')return `<div class="card" id="core" style="margin-bottom:16px"><h3>Core lifts</h3>${coreTg()}${coreCal()}</div>`;const cb=coreBest(),have=cb.filter(c=>c.best),top=have.length?have.reduce((a,b)=>b.best.e>a.best.e?b:a):null,bw=S.bw||0,pct=v=>Math.round(v/bw*100)+'%';
  return `<div class="card" id="core" style="margin-bottom:16px"><h3>Core lifts</h3>${coreTg()}<div class="crg">${cb.map((c,i)=>{const r=c.best&&Math.round(c.best.e),l=`<span>${CSH[i]}</span><b>${c.best?r:'—'}</b><small>${!c.best?'Not logged':bw?pct(c.best.e):'lb'}</small>`;return c.best?`<button data-act="chEx" data-ex="${c.best.ex}" class="${c===top?'top':''}" aria-label="${c.n}: estimated max ${r} lb${bw?', '+pct(c.best.e)+' of bodyweight':''}${c===top?', your strongest':''}. See its chart">${l}</button>`:`<div>${l}</div>`}).join('')}</div>
  <p class="small mute2" style="margin:10px 0 0">${top?`Estimated max in lb${bw?' and % of your bodyweight':''}. Strongest: ${top.n.toLowerCase()}, ${top.best.w} × ${top.best.r} on ${mdy(top.best.d)}.`:'Log a bench, squat, deadlift or overhead press to fill these in.'}</p></div>`}
-function pgView(rest){const t=pgT(),bar=`<div class="pgt" role="group" aria-label="Progress sections">${PGT.map(([k,n])=>`<button data-act="pgT" data-k="${k}" class="${k===t?'on':''}" aria-pressed="${k===t}">${n}</button>`).join('')}</div>`;
- if(t==='body')return `${bar}<div class="card" id="bwC" style="margin-bottom:16px">${bwCard()}</div>${bfCard()}${measCard() }${phCard()}`;
- if(t==='sto')return `${bar}${isCard()}${recapCard()}${storyCard()}${badgeCard()}`;
- return `${bar}${S.bw?'':`<div class="card" style="margin-bottom:16px">${bwRow()}</div>`}${coreCard()}${goalsCard()}${W.length?muscleCard() :''}<div style="margin-bottom:16px">${chartsCard()}</div>${balCard()}${rest}`}
+function pgView(rest){setTimeout(bgNews);const t=pgT(),bar=`<div class="pgt" role="group" aria-label="Progress sections">${PGT.map(([k,n])=>`<button data-act="pgT" data-k="${k}" class="${k===t?'on':''}" aria-pressed="${k===t}">${n}</button>`).join('')}</div>`;
+ if(t==='body')return `${bar}<div class="card" id="bwC" style="margin-bottom:16px">${bwCard()}</div>${shr('bgl',bgCard())}${shr('bf',bfCard())}${shr('meas',measCard() )}${phCard()}`;
+ if(t==='sto')return `${bar}${shr('comics',isCard())}${recapCard()}${storyCard()}${shr('badges',badgeCard())}`;
+ return `${bar}${S.bw?'':`<div class="card" style="margin-bottom:16px">${bwRow()}</div>`}${coreCard()}${shr('goals',goalsCard())}${W.length?shr('mweek',muscleCard()) :''}<div style="margin-bottom:16px">${chartsCard()}</div>${shr('bal',balCard() )}${rest}`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act=crK],[data-act=chS]');if(!b)return;const c=b.dataset.act==='chS';if(c)S.chS=S.chS?0:1;else S.coreK=b.dataset.k;saveS();render();document.querySelector(c?'[data-act=chS]':'.crt .on')?.focus({preventScroll:true});if(c&&$('charts').getBoundingClientRect().top<60)$('charts').scrollIntoView({block:'start'})});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act=pgT]');if(!b)return;const k=b.dataset.k;S.pgT=k;saveS();render();scrollTo(0,0);document.querySelector(`.pgt [data-k=${k}]`)?.focus({preventScroll:true})});
+
+/* ---------- shrink a big card to one line; tap it to open it again ---------- */
+const chgT=(a,z,f,d)=>{const x=Math.round((z-a)*10)/10;return `${x>0?'▲':x<0?'▼':'='} ${x?f(Math.abs(x)):'Same'} since ${mdy(d)}`},ovBar=p=>`<span class="ovb" aria-hidden="true"><i style="width:${Math.min(100,Math.floor(p*100))}%"></i></span>`;
+const glSm=(L,n)=>{if(!L.length)return ['No goals yet','Tap to pick something to aim for.',''];const o=L.filter(x=>!x[1].done).sort((a,b)=>b[1].p-a[1].p)[0];return [`${L.filter(x=>x[1].done).length} of ${L.length} done`,o?`Closest: ${n(o[0])}`:'All done! Time for a new one.',o?ovBar(o[1].p):'']};
+const SHM={
+ goals:['Goals',()=>glSm((S.goals||[]).map(g=>[g,gInfo(g)]),g=>`${esc(exName(g.ex))}, ${gTxt(g)}`)],
+ bgl:['Body goals',()=>glSm(bgL().map(g=>[g,bgInfo(g)]),g=>`${bgN(g.b)}, ${bgF(g.b,g.v)}`)],
+ mweek:['Muscles this week',()=>{const from=plusD(today(),-6),L=W.filter(w=>w.date>=from&&w.date<=today()),a=new Set(),b=new Set();for(const w of L)for(const it of w.items){const e=EX[it.ex];if(!e||e[1]==='s'||e[1]==='c')continue;e[2].forEach(x=>a.add(x));e[3].forEach(x=>b.add(x))}const nm=f=>MGROUPS.filter(f).map(g=>g[1].toLowerCase()).join(', '),y=nm(g=>g[2].some(x=>a.has(x))),n=nm(g=>!g[2].some(x=>a.has(x)||b.has(x)));
+  return [`${L.length} workout${L.length===1?'':'s'}`,y?`Trained: ${y}.${n?` Missed: ${n}.`:''}`:'Nothing trained in the last 7 days.',FIG.muscles([...a],[...b].filter(x=>!a.has(x)),'mm')]}],
+ bal:['Muscle balance',()=>{const B=balance();return B.bad.length?[`${BNM[B.bad[0].lo]} is behind`,B.bad.length>1?`So is ${BNM[B.bad[1].lo].toLowerCase()}. Tap to see what to add.`:'Tap to see what to add.','']:B.pairs.some(p=>p.ok!=null)?['Balanced','Your last 4 weeks look even.','']:['Not enough sets yet','Keep training and check back.','']}],
+ est:['One-rep max estimator',()=>{const m=e1(calc.w,calc.r);return [m?`${r5(m)} lb`:'Try a set',m?`From ${esc(calc.w)} × ${esc(calc.r)}. Tap to try another set.`:'Tap to type a weight and reps.','']}],
+ bf:['Body fat',()=>{const P=bfPts(),z=P[P.length-1];return z?[`${z.v}%`,P.length>1?chgT(P[0].v,z.v,v=>v+(v===1?' point':' points'),P[0].d):`Estimated ${mdy(z.d)}`,P.length>1?spark(P):'']:['No estimate yet','Tap to measure your body.','']}],
+ meas:['Measurements',()=>{const L=MEAS.map(([k,n])=>[n,mL(k)]).filter(x=>x[1].length).sort((a,b)=>a[1][a[1].length-1].d<b[1][b[1].length-1].d?1:-1);return L.length?[`${L.length} of ${MEAS.length} spots`,L.slice(0,3).map(([m,l])=>`${esc(m)} ${l[l.length-1].v} in`).join(', '),'']:['Not measured yet','Tap to measure your body.','']}],
+ comics:['Your comics',()=>{const L=issues(),z=L[L.length-1];return [`Issue #${L.length}`,z.date===today()?'Out today!':`Came out ${mdy(z.date)}`,'']}],
+ badges:['Badges',()=>{const L=badges(),G=L.filter(b=>b.d).sort((a,b)=>a.d<b.d?1:-1);return [`${G.length} of ${L.length}`,G[0]?`Newest: ${mdy(G[0].d)}`:'Finish a workout to earn your first.',ovBar(G.length/L.length)]}]};
+const shB=(k,s)=>`<button data-act="shT" data-k="${k}" aria-expanded="${!s}" aria-label="${s?'Expand':'Shrink'} ${SHM[k][0]}">${s?'Expand':'Shrink'}</button>`;
+function shr(k,html){if(!html)return '';if(!(S.sh&&S.sh[k]))return html.replace(/<h3>.*?<\/h3>/,m=>`<div class="chh">${m}${shB(k,0)}</div>`);
+ const [a,s,x]=SHM[k][1]();return `<div class="card" id="${k}" style="margin-bottom:16px"><div class="chh"><h3>${SHM[k][0]}</h3>${shB(k,1)}</div><button class="chm ${x?'':'ch1'}" data-act="shT" data-k="${k}"><span><em>${a}</em><i>${s}</i></span>${x}</button></div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act=shT]');if(!b)return;const k=b.dataset.k;S.sh={...(S.sh||{})};if(S.sh[k])delete S.sh[k];else S.sh[k]=1;saveS();render();document.querySelector(`[data-act=shT][data-k=${k}]`)?.focus({preventScroll:true});const c=$(k);if(c&&c.getBoundingClientRect().top<60)c.scrollIntoView({block:'start'})});
+
+/* ---------- body goals: bodyweight, body fat or any tape spot, up or down ---------- */
+const bgN=b=>b==='bw'?'Bodyweight':b==='bf'?'Body fat':(MEAS.find(m=>m[0]===b)||[,b])[1],bgF=(b,v)=>v+(b==='bw'?' lb':b==='bf'?'%':' in');
+const bgRd=b=>b==='bw'?(S.bwl||[]).map(x=>({d:x.d,v:x.w})):b==='bf'?bfPts():mL(b),bgCur=b=>{const L=bgRd(b);return L.length?L[L.length-1].v:0};
+const bgL=()=>(S.bgoals||[]).filter(g=>g.b!=='bf'||ftOn('bf'));
+/* g.s is where you were when you set it; only numbers logged since then count */
+const bgDone=g=>{const x=bgRd(g.b).find(x=>x.d>=g.d0&&(g.v>g.s?x.v>=g.v:x.v<=g.v));return x?x.d:''};
+function bgInfo(g){const d=bgDone(g),c=bgCur(g.b)||g.s;if(d)return {done:d,p:1,t:'Reached '+mdy(d)};const left=Math.round(Math.abs(g.v-c)*10)/10;return {p:Math.max(0,Math.min(.99,(c-g.s)/(g.v-g.s))),t:`Now ${bgF(g.b,c)} · ${g.b==='bf'?left+(left===1?' point':' points'):bgF(g.b,left)} to ${g.v>g.s?'gain':'lose'} · started at ${bgF(g.b,g.s)}`}}
+function bgCard(){const L=bgL().map(g=>[g,bgInfo(g)]).sort((a,b)=>!!a[1].done-!!b[1].done);
+ return `<div class="card" id="bgl" style="margin-bottom:16px"><h3>Body goals</h3>${L.length?`<div class="gls">${L.map(([g,i])=>{const pc=Math.floor(i.p*100);return `<div class="gl ${i.done?'won':''}"><div class="glh"><b>${bgN(g.b)}</b><em>${bgF(g.b,g.v)}</em><button class="ghost glx" data-act="bgDel" data-id="${esc(g.id)}" aria-label="Remove goal: ${bgN(g.b)} ${bgF(g.b,g.v)}">✕</button></div>
+  <div class="glb" role="img" aria-label="${pc}% of the way"><i style="width:${pc}%"></i><span>${i.done?'✓ Done!':pc+'%'}</span></div><div class="small">${i.t}</div></div>`}).join('')}</div>`:'<p class="mute2" style="margin:10px 0">Aim for a bodyweight, a body fat number, or a size like 15 inch biceps.</p>'}
+ <button class="pri" data-act="bgNew">+ Add a body goal</button></div>`}
+let BG=null;
+function bgForm(){const b=BG&&BG.b,c=b?bgCur(b):0,u=b==='bw'?'lb':b==='bf'?'%':'inches';
+ openD(`<div id="bgD"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h2>New body goal</h2><button class="ghost" data-act="close">Close</button></div>
+ <b>What do you want to change?</b><div class="row">${['bw',...(ftOn('bf')?['bf']:[]),...MEAS.map(m=>m[0])].map(k=>`<button class="chip ${k===b?'on':''}" data-act="bgPk" data-k="${k}" aria-pressed="${k===b}">${bgN(k)}</button>`).join('')}</div>
+ ${!b?'':b==='bf'&&!c?'<p style="margin:0">You need a body fat estimate first. It takes a tape measure and about a minute.</p><button class="pri" data-act="msAll">Measure my body</button>'
+ :`${c?`<p style="margin:0">You’re at <b>${bgF(b,c)}</b> now.</p>`:`<label><b>${bgN(b)} now (${u})</b><input id="bgC" type="number" inputmode="decimal" step="0.1"></label>${MSH[b]?`<p class="small" style="margin:0">${msHint(b)}</p>`:''}`}
+ <label><b>Your goal (${u})</b><input id="bgV" type="number" inputmode="decimal" step="0.1"></label><p id="bgE" role="alert" class="small err"></p><button class="pri" data-act="bgSave">Save goal</button>`}</div>`)}
+function bgSave(){const b=BG.b,er=t=>{$('bgE').textContent=t},[lo,hi]=b==='bw'?[50,700]:b==='bf'?[3,60]:[5,100],rd=x=>Math.round(+x*10)/10,ok=v=>v>=lo&&v<=hi,rg=b==='bw'?'50 and 700 lb':b==='bf'?'3 and 60%':'5 and 100 inches';
+ let s=bgCur(b);if(!s){s=rd($('bgC').value);if(!ok(s)){$('bgC').focus();return er(`Type where you are now, between ${rg}.`)}}
+ const v=rd($('bgV').value);if(!ok(v)){$('bgV').focus();return er(`Type a goal between ${rg}.`)}if(v===s)return er('You’re already there. Pick a different number.');
+ /* never cheer on a number that isn't healthy to cut down to */
+ const fl=b==='bf'?(S.sx==='f'?13:5):b==='bw'&&S.ht?Math.ceil(18.5*S.ht*S.ht/703):0;if(v<s&&v<fl)return er(`That’s lower than is healthy for you. Aim for ${bgF(b,fl)} or more.`);
+ if(bgL().some(g=>g.b===b&&!bgDone(g)))return er(`You already have a goal for ${bgN(b).toLowerCase()}. Remove it first to set a new one.`);
+ if(!bgCur(b)){if(b==='bw'){bwPut(today(),s);S.bw=s;S.unl=null}else S.meas={...(S.meas||{}),[b]:[...mL(b),{d:today(),v:s}]}}
+ S.bgoals=[...(S.bgoals||[]),{id:uid(),b,v,s,d0:today()}];saveS();$('dlg').close();render();$('bgl')?.scrollIntoView({block:'center'})}
+/* cheer once when a new number reaches a goal; the badge counts it from then on */
+function bgNews(){const L=bgL().filter(g=>!g.n&&bgDone(g));if(!L.length)return;const had=new Set(badges().filter(b=>b.d).map(b=>b.id));L.forEach(g=>g.n=1);saveS();prShow({t:'Goal reached!',l:L.slice(0,3).map(g=>[bgN(g.b),bgF(g.b,g.v),'Goal reached'])});prShow(badgeNews(had));if($('badges'))render()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const id=b.dataset.id,g=id&&(S.bgoals||[]).find(x=>x.id===id);switch(b.dataset.act){
+ case 'bgNew':BG=null;bgForm();$('dlg').scrollTop=0;break;case 'bgPk':BG={b:b.dataset.k};bgForm();($('bgC')||$('bgV')||$('dlg').querySelector('.pri'))?.focus();break;case 'bgSave':bgSave();break;
+ case 'bgDel':if(g)openD(`<h3>Remove this goal?</h3><p>${bgN(g.b)}: ${bgF(g.b,g.v)}. Your measurements stay as they are.</p><div class="row"><button class="red" data-act="bgDelY" data-id="${esc(g.id)}">Remove</button><button data-act="close">Keep it</button></div>`);break;
+ case 'bgDelY':{const d=g&&g.n&&bgDone(g);if(d)S.gOld=[...(S.gOld||[]),d];S.bgoals=(S.bgoals||[]).filter(x=>x.id!==id);saveS();$('dlg').close();render()}}});
+document.addEventListener('input',e=>{if(['bgV','bgC'].includes(e.target.id))$('bgE').textContent=''});
 
 /* ---------- hot bar ---------- */
 function renderHot(){
