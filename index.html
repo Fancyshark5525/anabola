@@ -475,6 +475,7 @@ textarea{width:100%;font:inherit;font-size:16px;color:inherit;background:var(--c
 .gdr{display:flex;gap:12px;justify-content:center}.gdo{display:grid;justify-items:center;gap:4px;padding:8px 12px;min-width:104px}.gdo.on{outline:4px solid #e8a818;outline-offset:1px}.gdo:disabled{opacity:1;cursor:default}.gdo:disabled .badge{filter:brightness(.45)}
 .gdb{width:100%;height:14px;border:3px solid #111;border-radius:8px;background:#fff;overflow:hidden}.gdb i{display:block;height:100%;background:#e8a818}
 #hud .meter{height:auto;overflow:visible}
+.gdw{display:grid;gap:6px;justify-items:center;width:100%;border:3px solid #111;padding:10px;background:#fff6e0;color:#111}
 </style>
 </head>
 <body>
@@ -2123,7 +2124,7 @@ function render(){
  $('gear').hidden=view!=='progress';
  if(A&&(!target||!A.items[target[0]]||!A.items[target[0]].sets[target[1]])){target=null;out:for(let i=0;i<A.items.length;i++){if(timed(A.items[i].ex)||jumpy(A.items[i].ex))continue;for(let j=0;j<A.items[i].sets.length;j++)if(!A.items[i].sets[j].done){target=[i,j];break out}}if(target)selSet(target[0],target[1],false)}
  document.querySelectorAll('#nav a').forEach(a=>{a.classList.toggle('on',a.dataset.v===view);a.setAttribute('aria-current',a.dataset.v===view?'page':'false')});
- UNL=new Set(star().un.map(h=>h[0]));goldSync();checkUnlock();UNL=new Set(star().un.map(h=>h[0]));unlSync();goldSync();goldNews();paintArt();hud();
+ UNL=new Set(star().un.map(h=>h[0]));goldSync();checkUnlock();UNL=new Set(star().un.map(h=>h[0]));unlSync();goldSync();setTimeout(goldNews);paintArt();hud();
  document.body.classList.toggle('hot',view==='today'&&!S.hotOff);document.body.classList.toggle('hotoff',view==='today'&&!!S.hotOff);
  const m=$('main');
  if(!EX.length){m.innerHTML='<p class="mute">Loading exercises…</p>';return}
@@ -2944,22 +2945,37 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
 
 /* ---------- gold versions: beating a character unlocks them, doing it again when it feels easy turns them gold ---------- */
 let GLD=new Set(),GR={};
-/* the same three power levels, counting only the sets marked Easy */
-function goldSync(){const keep=W;GR={};try{W=keep.map(w=>({...w,items:w.items.map(i=>({...i,sets:i.sets.filter(s=>s.f==='e')})).filter(i=>i.sets.length)})).filter(w=>w.items.length);
- for(const x of STY){const v=x.get();GR[x.k]=v?v.r:0}}finally{W=keep}
- GLD=new Set(HEROES.filter(h=>UNL.has(h[0])&&h[2]<=GR[catOf(h)]).map(h=>h[0]))}
+let G1={};
+/* the same three power levels, counting only the sets marked Easy: G1 is the level reached in one workout, GR the level reached in two.
+   For calisthenics each movement counts on its own, so pull-ups, dips and push-ups can be on different days */
+function goldSync(){const keep=W,L={w:[],p:[],u:[],d:[],q:[]};G1={};GR={};
+ try{for(const w of keep){const items=w.items.map(i=>({...i,sets:i.sets.filter(s=>s.f==='e')})).filter(i=>i.sets.length);if(!items.length)continue;W=[{...w,items}];
+  const a=power(),b=plyPower(),c=calPower();if(a)L.w.push(a.r);if(b)L.p.push(b.r);if(c)for(const [g] of CALG)if(c.g[g])L[g==='p'?'q':g].push(c.g[g].v)}}finally{W=keep}
+ for(const k in L)L[k].sort((a,b)=>b-a);[G1,GR].forEach((o,i)=>{o.w=L.w[i]||0;o.p=L.p[i]||0;o.k=((L.u[i]||0)+(L.d[i]||0)+(L.q[i]||0))/3});
+ GE=new Set(HEROES.filter(h=>UNL.has(h[0])&&h[2]<=GR[catOf(h)]).map(h=>h[0]));
+ const memo={},ok=s=>{const k=JSON.stringify(s);return k in memo?memo[k]:memo[k]=beatBy(s)>=GWK};
+ GLD=new Set(HEROES.filter(h=>{const n=h[0],u=(S.unl||{})[n];return GE.has(n)||UNL.has(n)&&u&&u.l&&u.l.length&&u.l.every(ok)}).map(h=>h[0]))}
+/* or clearly beating the set that unlocked them: the same exercise with 15 lb more for as many reps, or 4 more reps with as much weight (jumps: 4 in more).
+   It has to happen in two separate workouts. A harder kind of pull-up, dip or push-up counts for an easier one */
+const GUP=15,GRP=4,GIN=4,GWK=2;let GE=new Set();
+/* in how many workouts the set was beaten */
+function beatBy(o){const c=CAL[o.ex],W0=+o.w||0,R0=+o.r||1;return W.filter(w=>{for(const it of w.items){const d=CAL[it.ex];if(it.ex!==o.ex&&!(c&&d&&c[0]===d[0]&&d[2]>=c[2]))continue;
+ for(const s of it.sets){if(s.done===false)continue;if(o.d){if((+s.d||0)>=o.d+GIN)return true;continue}
+  const a=+s.w||0,r=+s.r||0;if(a>=W0+GUP&&r>=R0||a>=W0&&r>=R0+GRP)return true}}return false}).length}
+function beatTxt(o){if(o.d)return `<b>${esc(exName(o.ex))}: ${+o.d+GIN} in</b>`;const c=CAL[o.ex],w=+o.w||0,r=+o.r||1;
+ return `<b>${esc(exName(o.ex))}:</b> `+(c&&!w?`${r+GRP} reps, or ${r} with ${GUP} lb added`:c?`+${w} lb × ${r+GRP}, or +${w+GUP} lb × ${r}`:`${w+GUP} lb × ${r}, or ${w} lb × ${r+GRP}`)}
 const isGold=n=>GLD.has(n)&&!(S.look&&S.look[n]==='c');
 const goldPic=h=>{const c=S.pics&&S.pics[h[0]],b=BUILTIN[h[0]],u=c&&c.id&&CLEANED[c.id]||(b?b[((S.picAlt||{})[h[0]]||0)%b.length]:'');return u.replace('pics/','pics/gold1/')};
 const goldTag=n=>GLD.has(n)?'<i class="gdt">★ Gold</i>':'';
 /* said once for each character */
-function goldNews(){if(A||!EX.length)return;const old=S.gk||[],nw=[...GLD].filter(n=>!old.includes(n));if(!nw.length)return;S.gk=[...old,...nw];saveS();
+function goldNews(){if(A||!EX.length)return;const old=S.gk2||[],nw=[...GLD].filter(n=>!old.includes(n));if(!nw.length)return;S.gk2=[...old,...nw];saveS();
  const L=nw.map(hero).sort((a,b)=>b[2]-a[2]),h=L[0];
- prShow({t:'Gold version!',h,pic:`<div class="prpic">${COMIC.cover(h,{photo:goldPic(h)})}</div>`,l:[...L.slice(0,3).map(x=>[x[1],x[0],'Mastered: it felt easy']),...(L.length>3?[['And more','+'+(L.length-3),'more characters turned gold']]:[])]})}
-function goldCard(h){const n=h[0],k=catOf(h),got=GLD.has(n),on=isGold(n),pc=Math.min(100,(GR[k]||0)/h[2]*100),mk='and mark it <b>Easy</b>';
+ prShow({t:'Gold version!',h,pic:`<div class="prpic">${COMIC.cover(h,{photo:goldPic(h)})}</div>`,l:[...L.slice(0,3).map(x=>[x[1],x[0],GE.has(x[0])?'Mastered: it felt easy':'Mastered: you beat it by a lot']),...(L.length>3?[['And more','+'+(L.length-3),'more characters turned gold']]:[])]})}
+function goldCard(h){const n=h[0],k=catOf(h),got=GLD.has(n),u=(S.unl||{})[n],on=isGold(n),lv=o=>Math.min(1,(o[k]||0)/h[2]),pc=(lv(G1)+lv(GR))*50,ec=GR[k]>=h[2]?2:G1[k]>=h[2]?1:0,mk='and mark it <b>Easy</b>';
  const how=k==='w'?`Do a set worth a max of <b>${S.bw?r5(h[2]*S.bw).toLocaleString()+' lb':h[2]+'× your bodyweight'}</b> on a main lift ${S.bw?`(like ${r5(h[2]*S.bw/(1+5/30)).toLocaleString()} lb × 5) `:''}${mk}.`
   :k==='k'?`Get to <b>${calDet(h[2])}</b>, or the same average, and mark those sets <b>Easy</b>.`:`Do a <b>${plyNeed(h[2])}</b> ${mk}.`;
  const c=(v,t,u,dis)=>`<button class="gdo ${(v==='g')===on?'on':''}" data-act="look" data-h="${esc(n)}" data-v="${v}" aria-pressed="${(v==='g')===on}" ${dis?'disabled':''}><span class="badge" style="width:72px;height:72px">${COMIC.cover(h,{mode:'mini',photo:u})}</span><b>${t}</b></button>`;
- return `<div class="gdc"><div class="gdr">${c('c','Classic',picUrl(h,1))}${c('g',got?'Gold':'🔒 Gold',goldPic(h),!got)}</div>${got?'<p>Mastered! Pick which one you want to see in the app.</p>':`<p><b>Turn them gold:</b> hit their number again when it feels easy. ${how}</p><div class="gdb" role="img" aria-label="${Math.floor(pc)}% of the way, counting only sets marked Easy"><i style="width:${pc.toFixed(0)}%"></i></div><small>${(GR[k]||0).toFixed(2)}× of ${h[2]}×, counting only sets you marked Easy</small>`}</div>`}
+ return `<div class="gdc"><div class="gdr">${c('c','Classic',picUrl(h,1))}${c('g',got?'Gold':'🔒 Gold',goldPic(h),!got)}</div>${got?'<p>Mastered! Pick which one you want to see in the app.</p>':`<p><b>Two ways to turn them gold</b></p><div class="gdw"><b>1. Make it feel easy, in 2 workouts</b><p>${how}</p><div class="gdb" role="img" aria-label="${Math.floor(pc)}% of the way, counting only sets marked Easy"><i style="width:${pc.toFixed(0)}%"></i></div><small>${ec} of 2 workouts done. Your best Easy so far: ${(G1[k]||0).toFixed(2)}× of ${h[2]}×</small></div>${u&&u.l&&u.l.length?`<div class="gdw"><b>2. Beat ${u.l.length>1?'the sets':'the set'} that unlocked them, in 2 workouts</b>${u.l.map(o=>{const c=Math.min(GWK,beatBy(o));return `<p>${beatTxt(o)}<br><small>${c>=GWK?'✅ ':''}${c} of ${GWK} workouts done</small></p>`}).join('')}</div>`:''}`}</div>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act=look]');if(!b||b.disabled)return;const n=b.dataset.h;S.look=S.look||{};if(b.dataset.v==='c')S.look[n]='c';else delete S.look[n];saveS();paintArt.k='';render();$('chr')?.querySelector(`[data-act=look][data-v=${b.dataset.v}]`)?.focus({preventScroll:true})});
 /* ---------- hot bar ---------- */
 function renderHot(){
