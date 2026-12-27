@@ -496,6 +496,8 @@ textarea{width:100%;font:inherit;font-size:16px;color:inherit;background:var(--c
 .pgt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0 0 16px;border:3px solid #111;background:var(--card);box-shadow:4px 4px 0 #111}.pgt button{border:0;border-right:2.5px solid #111;border-radius:0;box-shadow:none;background:none;color:var(--ink);min-height:48px;padding:0 2px;font-size:15px}.pgt button:last-child{border-right:0}.pgt button.on{background:#ffd23f;color:#111}.pgt button:active{transform:none}
 .crg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}.crg>*{display:grid;gap:2px;justify-items:center;align-content:center;min-height:0;padding:8px 2px;border:2.5px solid #111;border-radius:0;background:var(--card);color:var(--ink);box-shadow:none;font-weight:400;line-height:1.15}.crg button{box-shadow:3px 3px 0 #111}.crg span{font-size:14px;font-weight:700}.crg b{font:400 28px/1 Bangers,Impact,sans-serif}.crg small{font-size:13px;text-align:center}.crg .top{background:#ffd23f;color:#111}
 #bwC,#bal,#comics{scroll-margin-top:calc(76px + env(safe-area-inset-top,0px))}
+.crt{display:grid;grid-template-columns:1fr 1fr;margin-top:12px;border:2.5px solid #111}.crt button{border:0;border-radius:0;box-shadow:none;background:none;color:var(--ink);padding:0 4px;font-size:15px}.crt button+button{border-left:2.5px solid #111}.crt button.on{background:var(--blue);color:#fff}.crt button:active{transform:none}.crg.c3g{grid-template-columns:repeat(3,minmax(0,1fr))}
+.chh{display:flex;justify-content:space-between;align-items:center;gap:10px}.chm{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:12px;align-items:center;width:100%;margin-top:12px;padding:10px 12px;text-align:left;background:var(--card);color:var(--ink);font-weight:400;line-height:1.25}.chm span{display:grid;gap:2px}.chm b{font-size:15px}.chm em{font:400 26px/1.05 Bangers,Impact,sans-serif}.chm i{font-style:normal;font-size:14px}.chm svg{width:100%;display:block}
 </style>
 </head>
 <body>
@@ -2444,7 +2446,8 @@ const spark=p=>{const lo=Math.min(...p.map(x=>x.v)),hi=Math.max(...p.map(x=>x.v)
   return `<svg class="spk1" viewBox="0 0 120 36" aria-hidden="true">${p.length>1?`<polyline points="${p.map(x=>X(x).toFixed(1)+','+Y(x).toFixed(1)).join(' ')}"/>`:''}<circle cx="${X(l)}" cy="${Y(l)}" r="3.5"/></svg>`};
 function chartsCard(){const L=chartExs();if(L.length&&!L.some(x=>x.e==progEx))progEx=L[0].e;
  if(!L.length)return `<div class="card"><h3>Strength charts</h3><p class="mute2">Log a workout and each exercise gets its own line here.</p></div>`;
- return `<div class="card" id="charts"><h3>Strength charts</h3>
+ if(S.chS)return chartsSm();
+ return `<div class="card" id="charts">${chHead(0)}
  <div class="row" style="flex-wrap:nowrap;margin:12px 0 4px"><select id="progEx" aria-label="Exercise to chart">${L.map(x=>`<option value="${x.e}" ${x.e==progEx?'selected':''}>${esc(exName(x.e))}</option>`).join('')}</select><span id="chHx">${hxBtn(progEx)}</span></div>
  <div id="chRead" class="chread"></div><svg id="chart" width="100%" height="230" tabindex="0" role="img"></svg>
  <p class="small mute2" style="margin:10px 0 8px">Tap an exercise to see its line. ▲ is the change since your first time.</p>
@@ -2515,7 +2518,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  case 'gSave':gSave();break;
  case 'gDel':{const g=(S.goals||[]).find(x=>x.id===b.dataset.id);if(g)openD(`<h3>Remove this goal?</h3><p>${esc(exName(g.ex))}: ${gTxt(g)}. Your workouts stay as they are.</p><div class="row"><button class="red" data-act="gDelY" data-id="${esc(g.id)}">Remove</button><button data-act="close">Keep it</button></div>`);break}
  case 'gDelY':{const g=S.goals.find(x=>x.id===b.dataset.id),d=g&&gDone(g);if(d)S.gOld=[...(S.gOld||[]),d]}S.goals=S.goals.filter(x=>x.id!==b.dataset.id);saveS();$('dlg').close();render();break;
- case 'chEx':{progEx=ex;const y=b.closest('#charts');render();$('charts')?.scrollIntoView({block:'start'});break}
+ case 'chEx':{progEx=ex;if(S.chS){S.chS=0;saveS()}const y=b.closest('#charts');render();$('charts')?.scrollIntoView({block:'start'});break}
  case 'chAll':CHALL=!CHALL;render();break;
  case 'chr':chrDlg(b.dataset.h);$('dlg').scrollTop=0;break;
  case 'rcOpen':recapDlg(b.dataset.m);break}});
@@ -3146,13 +3149,22 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
 /* ---------- Progress in three tabs, the most useful cards first ---------- */
 const PGT=[['str','Strength'],['body','Body'],['sto','Story']],pgT=()=>PGT.some(t=>t[0]===S.pgT)?S.pgT:'str',CSH=['Bench','Squat','Deadlift','Press'];
 /* the core lifts, small: tap one to see its chart */
-function coreCard(){const cb=coreBest(),have=cb.filter(c=>c.best),top=have.length?have.reduce((a,b)=>b.best.e>a.best.e?b:a):null,bw=S.bw||0,pct=v=>Math.round(v/bw*100)+'%';
- return `<div class="card" id="core" style="margin-bottom:16px"><h3>Core lifts</h3><div class="crg">${cb.map((c,i)=>{const r=c.best&&Math.round(c.best.e),l=`<span>${CSH[i]}</span><b>${c.best?r:'—'}</b><small>${!c.best?'Not logged':bw?pct(c.best.e):'lb'}</small>`;return c.best?`<button data-act="chEx" data-ex="${c.best.ex}" class="${c===top?'top':''}" aria-label="${c.n}: estimated max ${r} lb${bw?', '+pct(c.best.e)+' of bodyweight':''}${c===top?', your strongest':''}. See its chart">${l}</button>`:`<div>${l}</div>`}).join('')}</div>
+const coreTg=()=>`<div class="crt" role="group" aria-label="Core lifts to show">${[['w','Weights'],['k','Calisthenics']].map(([k,n])=>`<button data-act="crK" data-k="${k}" class="${(S.coreK==='k'?'k':'w')===k?'on':''}" aria-pressed="${(S.coreK==='k'?'k':'w')===k}">${n}</button>`).join('')}</div>`;
+/* same idea for pull-ups, dips and push-ups: the best set of each, the strongest by the Ranks scoring */
+function coreCal(){const R=calPower(),g=R?R.g:{},N={u:'Pull-ups',d:'Dips',p:'Push-ups'},top=CALG.map(c=>c[0]).filter(k=>g[k]).sort((a,b)=>g[b].v-g[a].v)[0];
+ return `<div class="crg c3g">${CALG.map(([k])=>{const b=g[k],l=`<span>${N[k]}</span><b>${b?b.r:'—'}</b><small>${!b?'Not logged':(b.r===1?'rep':'reps')+(b.w?` +${b.w} lb`:'')}</small>`;return b?`<button data-act="chEx" data-ex="${b.ex}" class="${k===top?'top':''}" aria-label="${N[k]}: ${b.r} rep${b.r===1?'':'s'}${b.w?` with ${b.w} lb added`:''}${k===top?', your strongest':''}. See its chart">${l}</button>`:`<div>${l}</div>`}).join('')}</div>
+ <p class="small mute2" style="margin:10px 0 0">${top?`Your best set of each. Strongest: ${calSet(g[top])}.`:'Log pull-ups, dips or push-ups to fill these in.'}</p>`}
+/* the charts card, shrunk to the one exercise you picked */
+const chHead=s=>`<div class="chh"><h3>Strength charts</h3><button data-act="chS" aria-expanded="${!s}">${s?'Expand':'Shrink'}</button></div>`;
+function chartsSm(){const {k,p}=series(progEx),a=p[0].v,z=p[p.length-1].v,dv=k==='w'?Math.round(z)-Math.round(a):z-a;return `<div class="card" id="charts">${chHead(1)}<button class="chm" data-act="chEx" data-ex="${progEx}" aria-label="Open the chart for ${esc(exName(progEx))}"><span><b>${esc(exName(progEx))}</b><em>${cFmt(k,z)}</em>${p.length>1?`<i>${dv>0?'▲':dv<0?'▼':'='} ${dv?cFmt(k,Math.abs(dv)):'same'} since ${mdy(p[0].d)}</i>`:'<i>1 day</i>'}</span>${p.length>1?spark(p):''}</button></div>`}
+function coreCard(){if(S.coreK==='k')return `<div class="card" id="core" style="margin-bottom:16px"><h3>Core lifts</h3>${coreTg()}${coreCal()}</div>`;const cb=coreBest(),have=cb.filter(c=>c.best),top=have.length?have.reduce((a,b)=>b.best.e>a.best.e?b:a):null,bw=S.bw||0,pct=v=>Math.round(v/bw*100)+'%';
+ return `<div class="card" id="core" style="margin-bottom:16px"><h3>Core lifts</h3>${coreTg()}<div class="crg">${cb.map((c,i)=>{const r=c.best&&Math.round(c.best.e),l=`<span>${CSH[i]}</span><b>${c.best?r:'—'}</b><small>${!c.best?'Not logged':bw?pct(c.best.e):'lb'}</small>`;return c.best?`<button data-act="chEx" data-ex="${c.best.ex}" class="${c===top?'top':''}" aria-label="${c.n}: estimated max ${r} lb${bw?', '+pct(c.best.e)+' of bodyweight':''}${c===top?', your strongest':''}. See its chart">${l}</button>`:`<div>${l}</div>`}).join('')}</div>
  <p class="small mute2" style="margin:10px 0 0">${top?`Estimated max in lb${bw?' and % of your bodyweight':''}. Strongest: ${top.n.toLowerCase()}, ${top.best.w} × ${top.best.r} on ${mdy(top.best.d)}.`:'Log a bench, squat, deadlift or overhead press to fill these in.'}</p></div>`}
 function pgView(rest){const t=pgT(),bar=`<div class="pgt" role="group" aria-label="Progress sections">${PGT.map(([k,n])=>`<button data-act="pgT" data-k="${k}" class="${k===t?'on':''}" aria-pressed="${k===t}">${n}</button>`).join('')}</div>`;
  if(t==='body')return `${bar}<div class="card" id="bwC" style="margin-bottom:16px">${bwCard()}</div>${bfCard()}${measCard() }${phCard()}`;
  if(t==='sto')return `${bar}${isCard()}${recapCard()}${storyCard()}${badgeCard()}`;
- return `${bar}${S.bw?'':`<div class="card" style="margin-bottom:16px">${bwRow()}</div>`}${coreCard()}${goalsCard()}<div style="margin-bottom:16px">${chartsCard()}</div>${W.length?muscleCard() :''}${balCard()}${rest}`}
+ return `${bar}${S.bw?'':`<div class="card" style="margin-bottom:16px">${bwRow()}</div>`}${coreCard()}${goalsCard()}${W.length?muscleCard() :''}<div style="margin-bottom:16px">${chartsCard()}</div>${balCard()}${rest}`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act=crK],[data-act=chS]');if(!b)return;const c=b.dataset.act==='chS';if(c)S.chS=S.chS?0:1;else S.coreK=b.dataset.k;saveS();render();document.querySelector(c?'[data-act=chS]':'.crt .on')?.focus({preventScroll:true});if(c&&$('charts').getBoundingClientRect().top<60)$('charts').scrollIntoView({block:'start'})});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act=pgT]');if(!b)return;const k=b.dataset.k;S.pgT=k;saveS();render();scrollTo(0,0);document.querySelector(`.pgt [data-k=${k}]`)?.focus({preventScroll:true})});
 
 /* ---------- hot bar ---------- */
