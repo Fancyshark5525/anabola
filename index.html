@@ -486,6 +486,11 @@ textarea{width:100%;font:inherit;font-size:16px;color:inherit;background:var(--c
 .gls1 .qsb>span{display:block}.gls1 .qsb>b{display:flex;justify-content:space-between;gap:8px}.gls1 em{font-style:normal}.gls1 .skb em{background:#e8a818}.qs .badge{border:2.5px solid #111}
 .stg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.stp{position:relative;aspect-ratio:3/4;border:3px solid #111;background:var(--ic,#fff);color:#111;overflow:hidden;display:grid;place-items:center}.stp .sta{position:absolute;inset:0}.sta svg{width:100%;height:100%;display:block}.stc,.stf{position:absolute;z-index:2;left:0;background:#ffd23f;border:solid #111;font-size:13px;font-weight:700;line-height:1.15;padding:3px 6px}.stc{top:0;border-width:0 2.5px 2.5px 0}.stf{right:0;bottom:0;background:#fff;border-width:2.5px 0 0;text-align:center}.stp>b{font:400 clamp(30px,9vw,46px)/1 Bangers,Impact,sans-serif}.stp.now{background:#fff;border-style:dashed}.stp.rest{background:#bcd4f5}#stkD,#galD{display:grid;gap:14px}
 .galg{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}.galg button{display:grid;justify-items:center;align-content:start;gap:6px;padding:8px 4px;background:linear-gradient(#fff6d0,#f3c64a);color:#111;line-height:1.15;font-size:14px}.galg .badge{width:76px;height:76px;border:2.5px solid #111}.gale{border:3px dashed var(--edge);padding:26px 12px;text-align:center;font-weight:700}
+
+/* body panel and body fat */
+#msA{display:grid;gap:14px}.msb{display:grid;gap:8px;border:2.5px solid var(--edge);padding:10px 12px}.msht{display:grid;grid-template-columns:1fr 1fr;gap:10px}.msm{position:sticky;top:-1px;z-index:3;display:grid;grid-template-columns:118px minmax(0,1fr);gap:12px;align-items:center;background:var(--card);border-bottom:3px solid var(--edge);padding:6px 0}.msm p{margin:0;line-height:1.3;font-size:15px}
+.msr{display:grid}.msr label{display:grid;grid-template-columns:minmax(0,1fr) 104px;gap:10px;align-items:center;padding:8px;border-bottom:2px solid var(--soft);scroll-margin-top:130px}.msr label.on{background:light-dark(#fff0b8,#3b341d)}.msr small{display:block;font-size:14px}.msr input{scroll-margin-top:150px;font-size:18px}.msn{font-style:normal;font-size:12px;font-weight:700;padding:2px 6px;border:2px solid #111;background:#ffd23f;color:#111;white-space:nowrap}.msn[hidden]{display:none}.msbf{margin:0;padding:10px 12px;border:2.5px solid #111;background:#ffd23f;color:#111}.msbf:empty{display:none}.msbf b{font:400 26px/1 Bangers,Impact,sans-serif}
+.bfn{display:flex;align-items:center;gap:14px;margin:12px 0;line-height:1.3}.bfn>b{font:400 56px/1 Bangers,Impact,sans-serif}.bfs{height:22px;border:3px solid #111;background:var(--blue)}.bfs i{display:block;box-sizing:border-box;height:100%;background:#ffd23f;border-right:3px solid #111}.bfl{justify-content:space-between;font-size:14px;margin:4px 0 10px}#bf{scroll-margin-top:calc(76px + env(safe-area-inset-top,0px))}.phf{font-size:14px;text-align:center}
 </style>
 </head>
 <body>
@@ -2291,7 +2296,7 @@ function vProgress(){
  const cb=coreBest(),have=cb.filter(c=>c.best),top=have.length?have.reduce((a,b)=>b.best.e>a.best.e?b:a):null;
  const sc=score(),bw=S.bw||0,pct=v=>bw?Math.round(v/bw*100)+'%':'—',maxPct=Math.max(150,...have.map(c=>c.best.e/bw*100)),m=e1(calc.w,calc.r);
  return `<div class="card" style="margin-bottom:16px">${bwCard()}</div>
- ${jumpBar()}${isCard()}${goalsCard()}${W.length?muscleCard():''}${balCard()}${measCard()}${phCard()}${recapCard()}${storyCard()}${badgeCard()}
+ ${jumpBar()}${isCard()}${goalsCard()}${W.length?muscleCard():''}${balCard()}${bfCard()}${measCard()}${phCard()}${recapCard()}${storyCard()}${badgeCard()}
  <section class="hero"><div class="card" style="background:var(--blue);color:#fff;border:0">
   <div class="small" style="opacity:.85">Strongest core lift</div>
   ${top?`<h2 style="font-size:clamp(32px,5vw,46px)">${top.n}</h2>${bw?`<div class="big">${pct(top.best.e)}<span style="font-family:Barlow;font-size:18px"> of bodyweight</span></div>`:'<p style="margin:4px 0">Enter your bodyweight above to see this as a % of bodyweight.</p>'}
@@ -2436,8 +2441,8 @@ function gSave(){const ex=GF.ex,k=gKind(ex),raw=$('gV').value,v=k==='t'?parseT(r
 function series(ex){const m={};let nw=0,nr=0;for(const w of W)for(const it of w.items)if(it.ex==ex)for(const s of it.sets)if(s.done!==false)for(const [k,v] of mets(ex,s)){if(k==='h'||!v)continue;const o=m[k]=m[k]||{};if(!o[w.date]||v>o[w.date].v)o[w.date]={d:w.date,v,s}}
  nw=Object.keys(m.w||{}).length;nr=Object.keys(m.r||{}).length;const k=m.t?'t':m.d?'d':nw&&(nw>=nr||!CAL[ex])?'w':'r';
  return {k,p:Object.values(m[k]||{}).sort((a,b)=>a.d<b.d?-1:1)}}
-const cFmt=(k,v)=>k==='w'?Math.round(v)+' lb':k==='b'?v+' lb':k==='m'?v+' in':gFmt(k,v);
-const CLAB={w:'Estimated one-rep max',r:'Most reps in one set',t:'Longest time',d:'Best jump',b:'Bodyweight',m:'Measurement'};
+const cFmt=(k,v)=>k==='w'?Math.round(v)+' lb':k==='b'?v+' lb':k==='m'?v+' in':k==='f'?v+'%':gFmt(k,v);
+const CLAB={f:'Body fat',w:'Estimated one-rep max',r:'Most reps in one set',t:'Longest time',d:'Best jump',b:'Bodyweight',m:'Measurement'};
 let CHALL=false,CP={};
 const chartExs=()=>{const seen={};for(const w of W)for(const it of w.items)if(EX[it.ex]&&(!seen[it.ex]||w.date>seen[it.ex]))seen[it.ex]=w.date;return Object.keys(seen).map(Number).map(e=>({e,d:seen[e],s:series(e)})).filter(x=>x.s.p.length).sort((a,b)=>(b.s.p.length>1)-(a.s.p.length>1)||(a.d<b.d?1:a.d>b.d?-1:0)||b.s.p.length-a.s.p.length)};
 const spark=p=>{const lo=Math.min(...p.map(x=>x.v)),hi=Math.max(...p.map(x=>x.v)),t0=+parseD(p[0].d),t1=+parseD(p[p.length-1].d),X=x=>4+(t1>t0?(parseD(x.d)-t0)/(t1-t0):.5)*112,Y=x=>30-(hi>lo?(x.v-lo)/(hi-lo):.5)*24,l=p[p.length-1];
@@ -2450,7 +2455,7 @@ function chartsCard(){const L=chartExs();if(L.length&&!L.some(x=>x.e==progEx))pr
  <p class="small mute2" style="margin:10px 0 8px">Tap an exercise to see its line. ▲ is the change since your first time.</p>
  <div class="chg2">${L.slice(0,CHALL?999:6).map(({e,s:{k,p}})=>{const a=p[0].v,z=p[p.length-1].v,dv=k==='w'?Math.round(z)-Math.round(a):z-a;return `<button class="cht ${e==progEx?'on':''}" data-act="chEx" data-ex="${e}" aria-pressed="${e==progEx}"><b>${esc(exName(e))}</b>${spark(p)}<span><em>${cFmt(k,z)}</em>${p.length>1?`<i>${dv>0?'▲':dv<0?'▼':'='} ${dv?cFmt(k,Math.abs(dv)):'same'}</i>`:'<i>1 day</i>'}</span></button>`}).join('')}</div>
  ${L.length>6?`<p style="margin:12px 0 0"><button data-act="chAll">${CHALL?'Show fewer':`Show all ${L.length} exercises`}</button></p>`:''}</div>`}
-function drawChart(){lineChart('chart','chRead',series(+progEx),230,exName(+progEx));lineChart('bwChart','bwRead',{k:'b',p:(S.bwl||[]).map(x=>({d:x.d,v:x.w}))},170,'Your bodyweight')}
+function drawChart(){lineChart('chart','chRead',series(+progEx),230,exName(+progEx));lineChart('bwChart','bwRead',{k:'b',p:(S.bwl||[]).map(x=>({d:x.d,v:x.w}))},170,'Your bodyweight');lineChart('bfChart','bfRead',{k:'f',p:bfPts()},170,'Your body fat')}
 function lineChart(id,read,{k,p},h,name){const svg=$(id);if(!svg)return;const w=svg.clientWidth||340;if(!p.length){svg.innerHTML='';return}
  const vs=p.map(x=>x.v);let lo=Math.min(...vs),hi=Math.max(...vs);const raw=Math.max((hi-lo)*1.2,hi*.08,k==='t'?20:4)/3,steps=k==='t'?[5,10,15,30,60,120,300,600,900,1800,3600]:[1,2,5,10,20,25,50,100,200,500],st=steps.find(s=>s>=raw)||raw;
  lo=Math.max(0,Math.floor(lo/st)*st);hi=Math.max(lo+st,Math.ceil(hi/st)*st);if(hi===Math.max(...vs))hi+=st/2;
@@ -2727,12 +2732,12 @@ function pgUse(k){const p=PROG.find(x=>x.k===k),add=[],ids=p.r.map(([n,L])=>{con
  S.pgU={plan:{...S.plans.A},add};S.plans.A={};for(const d of DAYS)if(p.w[d]!=null)S.plans.A[d]=ids[p.w[d]];saveS();render();openD(`<h3>Your week is ready!</h3><p style="margin:0"><b>${p.n}</b> is on your week. Start each day’s workout from the Workout tab.</p><div class="row"><button class="pri" data-act="close">Great</button><button data-act="pgUndo">Undo</button></div>`)}
 
 /* ---------- measurements ---------- */
-const MEAS=[['arms','Arms'],['chest','Chest'],['waist','Waist'],['legs','Legs']],mL=k=>(S.meas&&S.meas[k])||[];
-function measCard(){return `<div class="card" id="meas" style="margin-bottom:16px"><h3>Measurements</h3><p class="small mute2" style="margin:10px 0">Tap one to add a number, in inches.</p><div class="chg2">${MEAS.map(([k,n])=>{const L=mL(k),z=L[L.length-1],dv=L.length>1?Math.round((z.v-L[0].v)*10)/10:0;return `<button class="cht" data-act="msOpen" data-k="${k}"><b>${n}</b>${L.length?spark(L):'<span class="small mute2">Not measured yet</span>'}<span>${z?`<em>${z.v} in</em>${L.length>1?`<i>${dv>0?'▲':dv<0?'▼':'='} ${dv?Math.abs(dv)+' in':'same'}</i>`:`<i>${mdy(z.d)}</i>`}`:'+ Add'}</span></button>`}).join('')}</div></div>`}
+const MEAS=[['neck','Neck'],['sho','Shoulders'],['chest','Chest & back'],['arms','Biceps'],['fore','Forearms'],['waist','Waist & abs'],['hips','Glutes & hips'],['legs','Thighs'],['calf','Calves']],mL=k=>(S.meas&&S.meas[k])||[];
+function measCard(){return `<div class="card" id="meas" style="margin-bottom:16px"><h3>Measurements</h3><p class="small mute2" style="margin:10px 0">Measure everything at once, or tap one to see its chart.</p><p style="margin:0 0 12px"><button class="pri" data-act="msAll">Measure my body</button></p><div class="chg2">${MEAS.map(([k,n])=>{const L=mL(k),z=L[L.length-1],dv=L.length>1?Math.round((z.v-L[0].v)*10)/10:0;return `<button class="cht" data-act="msOpen" data-k="${k}"><b>${n}</b>${L.length?spark(L):'<span class="small mute2">Not measured yet</span>'}<span>${z?`<em>${z.v} in</em>${L.length>1?`<i>${dv>0?'▲':dv<0?'▼':'='} ${dv?Math.abs(dv)+' in':'same'}</i>`:`<i>${mdy(z.d)}</i>`}`:'+ Add'}</span></button>`}).join('')}</div></div>`}
 let MS='';
 function msDlg(k){MS=k;const n=MEAS.find(m=>m[0]===k)[1],L=mL(k);openD(`<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h2>${n}</h2><button class="ghost" data-act="close">Close</button></div>${L.length>1?'<div id="msRead" class="chread"></div><svg id="msChart" class="lchart" width="100%" height="170" tabindex="0" role="img"></svg>':''}
- <div class="bwf"><label class="small">Day<input id="msD" type="date" max="${today()}" value="${today()}"></label><label class="small">${n} (inches)<input id="msV" type="number" inputmode="decimal" min="5" max="100" step="0.1"></label><button class="pri" data-act="msAdd">Save</button></div><p id="msErr" role="alert" class="small err"></p>
- <div class="list">${[...L].reverse().map(x=>`<div class="row bwr"><span>${esc(dLong(x.d))}</span><b>${x.v} in</b><button class="ghost" data-act="msDel" data-d="${x.d}" aria-label="Delete ${esc(dLong(x.d))}">✕</button></div>`).join('')||'<p class="small mute2">Measure the same spot each time so the line stays fair.</p>'}</div>`);
+ <p class="small" style="margin:0">${msHint(k)}</p><div class="bwf"><label class="small">Day<input id="msD" type="date" max="${today()}" value="${today()}"></label><label class="small">${n} (inches)<input id="msV" type="number" inputmode="decimal" min="5" max="100" step="0.1"></label><button class="pri" data-act="msAdd">Save</button></div><p id="msErr" role="alert" class="small err"></p>
+ <div class="list">${[...L].reverse().map(x=>`<div class="row bwr"><span>${esc(dLong(x.d))}</span><b>${x.v} in</b><button class="ghost" data-act="msDel" data-d="${x.d}" aria-label="Delete ${esc(dLong(x.d))}">✕</button></div>`).join('')||'<p class="small mute2">No measurements yet.</p>'}</div>`);
  lineChart('msChart','msRead',{k:'m',p:L},170,n)}
 
 /* ---------- progress photos: kept in this browser only, never uploaded and not in backup files ---------- */
@@ -2744,7 +2749,7 @@ async function phLoad(){try{PH=(await phTx('readonly',s=>s.getAll())).map(x=>({i
 const phCard=()=>'<div class="card" id="ph" style="margin-bottom:16px"></div>';
 function phDraw(){const el=$('ph');if(!el)return;if(PH===null){el.innerHTML='<h3>Progress photos</h3><p class="small mute2">Loading…</p>';phLoad();return}
  if(!PH){el.innerHTML='<h3>Progress photos</h3><p>This browser won’t let the app keep photos.</p>';return}
- const z=PH[PH.length-1],side=(v,i)=>`<figure><img src="${PH[i].u}" alt="Progress photo from ${esc(dLong(PH[i].d))}"><select data-ph="${v}" aria-label="${v==='A'?'Before':'After'} photo">${PH.map((x,j)=>`<option value="${j}" ${j===i?'selected':''}>${esc(parseD(x.d).toLocaleDateString([],{month:'short',day:'numeric',year:'numeric'}))}</option>`).join('')}</select><button class="ghost" data-act="phDel" data-id="${esc(PH[i].id)}">Delete</button></figure>`;
+ const z=PH[PH.length-1],side=(v,i)=>`<figure><img src="${PH[i].u}" alt="Progress photo from ${esc(dLong(PH[i].d))}"><select data-ph="${v}" aria-label="${v==='A'?'Before':'After'} photo">${PH.map((x,j)=>`<option value="${j}" ${j===i?'selected':''}>${esc(parseD(x.d).toLocaleDateString([],{month:'short',day:'numeric',year:'numeric'}))}</option>`).join('')}</select>${(v=>v==null?'':`<span class="phf">About <b>${v}%</b> body fat</span>`)(bfNear(PH[i].d))}<button class="ghost" data-act="phDel" data-id="${esc(PH[i].id)}">Delete</button></figure>`;
  PHA=Math.min(PHA,PH.length-1);PHB=Math.min(PHB,PH.length-1);
  el.innerHTML=`<h3>Progress photos</h3><p class="small mute2" style="margin:10px 0">${PH.length?(dAgo(z.d)>=30?'<b>It’s been a month. Time for a new one!</b> ':''):'Take one each month and see them side by side. '}Photos stay on this device. They aren’t in your backup files, so keep the originals.</p>
  ${PH.length>1?`<div class="ph2">${side('A',PHA)}${side('B',PHB)}</div>`:PH.length?`<div class="ph2">${side('B',0)}</div>`:''}<button class="pri" data-act="phAdd" style="margin-top:10px">+ Add a photo</button>`}
@@ -2989,7 +2994,7 @@ function goldCard(h){const n=h[0],k=catOf(h),got=GLD.has(n),u=(S.unl||{})[n],on=
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act=look]');if(!b||b.disabled)return;const n=b.dataset.h;S.look=S.look||{};if(b.dataset.v==='c')S.look[n]='c';else delete S.look[n];saveS();paintArt.k='';render();$('chr')?.querySelector(`[data-act=look][data-v=${b.dataset.v}]`)?.focus({preventScroll:true})});
 
 /* ---------- features that can be switched off in Settings ---------- */
-const FT=[['bal','Muscle balance check','Compares push to pull and upper to lower body. On Progress.'],['qst','Character quests','Small weekly challenges from characters you’ve unlocked. On Workout.'],['stk','Streak comic','A new panel for each week you hit your planned days. On Workout.'],['gld','Gold gallery','Your gold characters, and how close the others are. On Ranks.']];
+const FT=[['bal','Muscle balance check','Compares push to pull and upper to lower body. On Progress.'],['qst','Character quests','Small weekly challenges from characters you’ve unlocked. On Workout.'],['stk','Streak comic','A new panel for each week you hit your planned days. On Workout.'],['gld','Gold gallery','Your gold characters, and how close the others are. On Ranks.'],['bf','Body fat estimate','Worked out from your height and tape measurements. On Progress.']];
 const ftOn=k=>!(S.ft&&S.ft[k]===0);
 const ftSet=()=>`<div class="setg" id="ftS"><h3>Extras</h3><p class="small mute">Turn off anything you don’t use. Nothing you’ve earned is lost.</p>${FT.map(([k,n,t])=>`<button class="ftb" role="switch" aria-checked="${ftOn(k)}" data-act="ftT" data-k="${k}"><span><b>${n}</b><small>${t}</small></span><i class="ftw" aria-hidden="true"></i></button>`).join('')}</div>`;
 /* weeks start on Monday, named by that day */
@@ -3101,6 +3106,50 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  case 'stkR':{const y=$('dlg').scrollTop;S.stkR={...(S.stkR||{})};if(S.stkR[d])delete S.stkR[d];else S.stkR[d]=1;saveS();render();stkDlg();$('dlg').scrollTop=y;document.querySelector(`[data-act=stkR][data-d="${d}"]`)?.focus({preventScroll:true});break}
  case 'galO':GAN=10;galDlg();$('dlg').scrollTop=0;break;
  case 'galM':{const y=$('dlg').scrollTop;GAN=999;galDlg();$('dlg').scrollTop=y;break}}});
+
+/* ---------- measure your whole body, and the body fat estimate made from it ---------- */
+/* what to light up on the muscle map, and where the tape goes */
+const MSH={neck:[['neck'],'Just below the Adam’s apple, tape sloping slightly down at the front.'],sho:[['shoulders'],'Around the widest part, arms down at your sides.'],chest:[['chest','lats','middle back'],'Around the fullest part, under your arms, after breathing out.'],arms:[['biceps','triceps'],'Around the biggest part, arm flexed. Use the same arm every time.'],fore:[['forearms'],'Around the thickest part, just below the elbow.'],
+ waist:[['abdominals','lower back'],()=>S.sx==='f'?'Around the narrowest part. Relax, don’t suck in.':'Level with your belly button. Relax, don’t suck in.'],hips:[['glutes','abductors'],'Around the widest part of your glutes, feet together.'],legs:[['quadriceps','hamstrings','adductors'],'Around the thickest part, just below the glutes. Use the same leg every time.'],calf:[['calves'],'Around the thickest part, standing up.']};
+const msHint=k=>typeof MSH[k][1]==='function'?MSH[k][1]():MSH[k][1];
+const bfNeeds=()=>S.sx==='f'?['neck','waist','hips']:['neck','waist'];
+/* US Navy formula, everything in inches */
+function navy(sx,ht,n,w,h){const g=sx==='f'?w+h-n:w-n;if(!(ht>0)||!(n>0)||!(w>0)||sx==='f'&&!(h>0)||g<=0)return null;const v=sx==='f'?163.205*Math.log10(g)-97.684*Math.log10(ht)-78.387:86.01*Math.log10(g)-70.041*Math.log10(ht)+36.76;return v>=2&&v<=65?Math.round(v*10)/10:null}
+/* one point for each day a needed number was taken; the others may be up to 45 days old */
+function bfPts(){if(!S.sx||!S.ht)return [];const K=bfNeeds(),ds=[...new Set(K.flatMap(k=>mL(k).map(x=>x.d)))].sort();return ds.map(d=>{const a=K.map(k=>mL(k).filter(x=>x.d<=d&&x.d>=plusD(d,-45)).pop());if(a.some(x=>!x))return null;const v=navy(S.sx,S.ht,...a.map(x=>x.v));return v==null?null:{d,v}}).filter(Boolean)}
+const bfNear=d=>{const L=ftOn('bf')?bfPts():[];let b=null;for(const x of L){const g=Math.abs(parseD(x.d)-parseD(d))/864e5;if(g<=21&&(!b||g<b.g))b={g,v:x.v}}return b?b.v:null};
+function bfCard(){if(!ftOn('bf'))return '';const P=bfPts(),z=P[P.length-1],o=S.sx&&S.ht?bfNeeds().filter(k=>!mL(k).length):null;
+ const nm=k=>MEAS.find(m=>m[0]===k)[1].toLowerCase(),lst=a=>a.length>1?a.slice(0,-1).join(', ')+' and '+a[a.length-1]:a[0];
+ if(!z)return `<div class="card" id="bf" style="margin-bottom:16px"><h3>Body fat</h3><p style="margin:10px 0">${!o?'Add your height and a few tape measurements to get an estimate.':o.length?`Still needed: ${lst(o.map(nm))}.`:'Those numbers don’t add up to an estimate. Check your height, neck and waist.'}</p><button class="pri" data-act="msAll">Measure my body</button></div>`;
+ const w=bwAt(z.d),fat=w?Math.round(w*z.v/100):0,dv=Math.round((z.v-P[0].v)*10)/10;
+ return `<div class="card" id="bf" style="margin-bottom:16px"><h3>Body fat</h3><div class="bfn"><b>${z.v}%</b><span>${mdy(z.d)}${P.length>1?`<br>${dv>0?'▲':dv<0?'▼':'='} ${dv?Math.abs(dv)+' points':'same'} since ${mdy(P[0].d)}`:''}</span></div>
+ ${w?`<div class="bfs" role="img" aria-label="About ${fat} lb of fat and ${Math.round(w-fat)} lb of everything else"><i style="width:${z.v}%"></i></div><div class="row bfl"><span><b>${fat} lb</b> fat</span><span><b>${Math.round(w-fat)} lb</b> muscle, bone and the rest</span></div>`:''}
+ ${P.length>1?'<div id="bfRead" class="chread"></div><svg id="bfChart" class="lchart" width="100%" height="170" tabindex="0" role="img"></svg>':''}
+ <p class="small mute2" style="margin:10px 0">An estimate from your tape measurements, usually within 3 to 4%. Watch which way it moves more than the exact number.</p><button class="pri" data-act="msAll">Measure again</button></div>`}
+/* the panel: every spot on one page */
+let MA=null;
+function msAll(){MA={k:'neck'};const ft=S.ht?Math.floor(S.ht/12):'',inch=S.ht?Math.round((S.ht-ft*12)*2)/2:'';
+ openD(`<div id="msA"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h2>Measure my body</h2><button class="ghost" data-act="close">Close</button></div>
+ <p style="margin:0">All in inches. Fill in what you want and skip the rest.</p>
+ ${ftOn('bf')?`<div class="msb"><b>For your body fat estimate</b><div class="row" role="group" aria-label="Formula for">${[['m','Male'],['f','Female']].map(([v,n])=>`<button class="chip ${S.sx===v?'on':''}" data-act="msSx" data-k="${v}" aria-pressed="${S.sx===v}">${n}</button>`).join('')}</div><div class="msht"><label class="small">Height (feet)<input id="maF" type="number" inputmode="numeric" min="4" max="7" value="${ft}"></label><label class="small">and inches<input id="maI" type="number" inputmode="decimal" min="0" max="11.5" step="0.5" value="${inch}"></label></div></div>`:''}
+ <div class="msm"><div id="maM"></div><p id="maH" aria-live="polite"></p></div>
+ <div class="msr">${MEAS.map(([k,n])=>{const L=mL(k),z=L[L.length-1];return `<label data-mr="${k}"><span><b>${n}</b> <i class="msn" ${ftOn('bf')&&bfNeeds().includes(k)?'':'hidden'}>Body fat</i><small>${z?`Last: ${z.v} in, ${mdy(z.d)}`:'Not measured yet'}</small></span><input data-ma="${k}" type="number" inputmode="decimal" min="5" max="100" step="0.1" aria-label="${n}, inches"></label>`}).join('')}</div>
+ <p id="maB" class="msbf" role="status"></p>
+ <label class="small">Day<input id="maD" type="date" max="${today()}" value="${today()}"></label><p id="maE" role="alert" class="small err"></p><button class="pri big1" data-act="maSave">Save</button></div>`);maFoc('neck');maEst()}
+function maFoc(k){MA.k=k;$('maM').innerHTML=FIG.muscles(MSH[k][0],[],'mm');$('maH').innerHTML=`<b>${MEAS.find(m=>m[0]===k)[1]}</b><br>${msHint(k)}`;document.querySelectorAll('[data-mr]').forEach(e=>e.classList.toggle('on',e.dataset.mr===k))}
+const maHt=()=>{const f=+$('maF')?.value,i=+$('maI')?.value||0;return f>=3&&f<=8&&i>=0&&i<12?f*12+i:0};
+const maV=k=>Math.round(+document.querySelector(`[data-ma=${k}]`).value*10)/10||0;
+function maEst(){const e=$('maB');if(!e)return;if(!ftOn('bf')){e.textContent='';return}const d=$('maD').value||today(),g=k=>maV(k)||(mL(k).filter(x=>x.d<=d&&x.d>=plusD(d,-45)).pop()||{}).v||0,K=bfNeeds(),miss=[...(S.sx?[]:['male or female']),...(maHt()?[]:['height']),...K.filter(k=>!g(k)).map(k=>MEAS.find(m=>m[0]===k)[1].toLowerCase())];
+ const v=miss.length?null:navy(S.sx,maHt(),...K.map(g));e.innerHTML=miss.length?`For body fat, still needed: ${miss.join(', ')}.`:v==null?'Those numbers don’t add up to a body fat estimate. Check them again.':`Body fat: about <b>${v}%</b>`}
+function maSave(){const er=t=>{$('maE').textContent=t},d=$('maD').value;if(!d||d>today())return er('Pick a day that isn’t in the future.');
+ const V=MEAS.map(([k,n])=>[k,n,document.querySelector(`[data-ma=${k}]`)]).filter(x=>x[2].value!==''||x[2].validity.badInput),bad=V.find(([k])=>!(maV(k)>=5&&maV(k)<=100));if(bad){bad[2].focus();return er(`${bad[1]}: type a number between 5 and 100 inches.`)}
+ let h=0;if($('maF')&&($('maF').value||$('maI').value)){h=maHt();if(!(h>=48&&h<=90)){$('maF').focus();return er('Check your height. It should be between 4 and 7½ feet.')}}
+ if(!V.length&&(!h||h===S.ht))return er('Type at least one measurement first.');if(h)S.ht=h;S.meas={...(S.meas||{})};for(const [k] of V)S.meas[k]=[...mL(k).filter(x=>x.d!==d),{d,v:maV(k)}].sort((a,b)=>a.d<b.d?-1:1);
+ saveS();$('dlg').close();render();($(ftOn('bf')?'bf':'meas')||$('meas'))?.scrollIntoView({block:'start'})}
+document.addEventListener('focusin',e=>{const k=e.target.dataset&&e.target.dataset.ma;if(k&&MA)maFoc(k)});
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset.ma||['maF','maI','maD'].includes(t.id)){$('maE').textContent='';maEst()}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;switch(b.dataset.act){case 'msAll':msAll();$('dlg').scrollTop=0;break;case 'maSave':maSave();break;
+ case 'msSx':S.sx=b.dataset.k;saveS();document.querySelectorAll('[data-act=msSx]').forEach(x=>{const o=x.dataset.k===S.sx;x.classList.toggle('on',o);x.setAttribute('aria-pressed',o)});document.querySelectorAll('[data-mr]').forEach(x=>x.querySelector('.msn').hidden=!bfNeeds().includes(x.dataset.mr));maFoc(MA.k);maEst();break}});
 
 /* ---------- hot bar ---------- */
 function renderHot(){
